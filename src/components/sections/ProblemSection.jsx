@@ -1,12 +1,13 @@
 import React, { useState } from 'react'
 import Card from '../ui/Card'
 import Icon from '../ui/Icon'
+import SectionHead from '../ui/SectionHead'
 
 const problemCards = [
   {
     id: 1,
     icon: 'forum',
-    iconColor: '#ffb4ab',
+    iconColor: '#17191e',
     title: 'Answering Same Questions',
     description: 'Endless loops of repetitive customer inquiries draining support resources.',
     solution: {
@@ -21,7 +22,7 @@ const problemCards = [
   {
     id: 2,
     icon: 'keyboard',
-    iconColor: '#ffb4ab',
+    iconColor: '#17191e',
     title: 'Manual Data Entry',
     description: 'Copy-pasting data between CRMs, sheets, and marketing platforms.',
     solution: {
@@ -36,7 +37,7 @@ const problemCards = [
   {
     id: 3,
     icon: 'notification_important',
-    iconColor: '#ffb4ab',
+    iconColor: '#17191e',
     title: 'Missed Follow-ups',
     description: 'Leads slipping through the cracks due to forgotten manual outreach.',
     solution: {
@@ -51,7 +52,7 @@ const problemCards = [
   {
     id: 4,
     icon: 'sync_problem',
-    iconColor: '#ffb4ab',
+    iconColor: '#17191e',
     title: 'Disconnected Tools',
     description: 'Software stack that doesn\'t communicate, creating data silos.',
     solution: {
@@ -66,7 +67,7 @@ const problemCards = [
   {
     id: 5,
     icon: 'hourglass_empty',
-    iconColor: '#ffb4ab',
+    iconColor: '#17191e',
     title: 'Slow Response Times',
     description: 'Delayed reactions to critical business events affecting customer satisfaction.',
     solution: {
@@ -81,7 +82,7 @@ const problemCards = [
   {
     id: 6,
     icon: 'analytics',
-    iconColor: '#ffb4ab',
+    iconColor: '#17191e',
     title: 'Inaccurate Reporting',
     description: 'Decisions based on outdated or manually compiled, error-prone data.',
     solution: {
@@ -95,34 +96,38 @@ const problemCards = [
   },
 ]
 
-const ProblemCard = ({ card }) => {
+const ProblemCard = ({ card, index }) => {
   const [isFlipped, setIsFlipped] = useState(false)
 
   const handleFlip = () => setIsFlipped(!isFlipped)
+  const number = String(index + 1).padStart(2, '0')
 
   return (
     <div className={`flip-card ${isFlipped ? 'flipped' : ''}`}>
       <div className="flip-card-inner">
         {/* Front Side */}
         <div className="flip-card-front">
-          <Card className="h-full">
+          <Card solid hover={false} className="h-full">
             <div className="flex flex-col h-full">
-              <div className="w-12 h-12 rounded-lg bg-surface flex items-center justify-center mb-4 border border-white/10 group-hover:border-accent-blue/30 transition-colors duration-300 flex-shrink-0">
-                <Icon name={card.icon} size={24} color={card.iconColor} />
+              <div className="flex items-center justify-between mb-5 flex-shrink-0">
+                <div className="w-12 h-12 rounded-2xl border border-black/[0.06] bg-white/70 flex items-center justify-center">
+                  <Icon name={card.icon} size={24} color={card.iconColor} />
+                </div>
+                <span className="font-mono text-xs text-ink-3">{number}</span>
               </div>
-              <h3 className="font-headline text-headline-md text-on-surface mb-2">
+              <h3 className="text-xl font-semibold tracking-tight text-ink mb-2">
                 {card.title}
               </h3>
-              <p className="font-body text-body-md text-on-surface-variant flex-1">
+              <p className="text-[15px] leading-relaxed text-ink-2 flex-1">
                 {card.description}
               </p>
-              <div className="pt-3 border-t border-white/5 flex-shrink-0">
+              <div className="pt-4 border-t border-black/[0.06] flex-shrink-0">
                 <button
                   onClick={handleFlip}
-                  className="font-label-sm text-label-sm text-accent-blue hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/50 rounded px-2 py-1 -ml-2"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline rounded-full"
                   aria-label={`Learn more about solving ${card.title}`}
                 >
-                  Learn More →
+                  Learn more <Icon name="arrow_forward" size={16} />
                 </button>
               </div>
             </div>
@@ -131,35 +136,33 @@ const ProblemCard = ({ card }) => {
 
         {/* Back Side */}
         <div className="flip-card-back">
-          <Card className="h-full">
+          <Card solid hover={false} className="h-full">
             <div className="flex flex-col h-full">
-              <div className="flex items-center gap-2 mb-3 flex-shrink-0">
-                <div className="w-8 h-8 rounded-lg bg-accent-blue/20 flex items-center justify-center">
-                  <Icon name="lightbulb" size={18} color="#adc6ff" />
+              <div className="flex items-center gap-3 mb-4 flex-shrink-0">
+                <div className="w-9 h-9 rounded-full bg-amber/90 flex items-center justify-center">
+                  <Icon name="lightbulb" size={18} color="#17191e" />
                 </div>
-                <h3 className="font-headline text-headline-md text-on-surface">
+                <h3 className="text-xl font-semibold tracking-tight text-ink">
                   {card.solution.heading}
                 </h3>
               </div>
-              <ul className="space-y-2 flex-1">
+              <ul className="space-y-2.5 flex-1">
                 {card.solution.bullets.map((bullet, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="material-symbols-outlined text-accent-blue text-base flex-shrink-0 mt-0.5">
-                      check_circle
-                    </span>
-                    <span className="font-body text-body-sm text-on-surface-variant leading-relaxed">
+                  <li key={idx} className="flex items-start gap-3">
+                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-amber flex-shrink-0" aria-hidden="true" />
+                    <span className="text-sm leading-relaxed text-ink-2">
                       {bullet}
                     </span>
                   </li>
                 ))}
               </ul>
-              <div className="pt-3 border-t border-white/5 flex-shrink-0">
+              <div className="pt-4 border-t border-black/[0.06] flex-shrink-0">
                 <button
                   onClick={handleFlip}
-                  className="font-label-sm text-label-sm text-accent-blue hover:text-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue/50 rounded px-2 py-1 -ml-2"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline rounded-full"
                   aria-label="Back to problem"
                 >
-                  ← Back to Problem
+                  <Icon name="arrow_back" size={16} /> Back to problem
                 </button>
               </div>
             </div>
@@ -174,22 +177,20 @@ const ProblemSection = () => {
   return (
     <section
       id="problems"
-      className="py-12 md:py-16 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto"
+      className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24"
     >
-      {/* Section Header */}
-      <div className="text-center mb-10">
-        <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-4">
-          Your Team Shouldn't Spend Hours Doing Repetitive Work.
-        </h2>
-        <p className="font-body text-body-md text-on-surface-variant">
-          The silent killers of productivity and growth.
-        </p>
+      <div className="mb-12">
+        <SectionHead
+          eyebrow="The problem"
+          title={<>Your team shouldn't spend hours doing <span className="marker">repetitive work.</span></>}
+          intro="The silent killers of productivity and growth."
+        />
       </div>
 
       {/* Problem Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {problemCards.map((card) => (
-          <ProblemCard key={card.id} card={card} />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {problemCards.map((card, index) => (
+          <ProblemCard key={card.id} card={card} index={index} />
         ))}
       </div>
     </section>

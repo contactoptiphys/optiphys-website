@@ -1,49 +1,18 @@
 import React from 'react'
 
 /**
- * Radial glow effects that sit on top of the grid pattern
- * but behind all content. Each glow is tied to a corner/edge
- * of the viewport for visual balance.
+ * Fixed light backdrop behind everything (Gemstech-style):
+ * a soft white → cool-grey radial wash, a faint blueprint grid that fades
+ * towards the edges, and a warm amber glow top-right.
+ * Sits below the cinematic SVG animation (-z-20 vs -z-10). Decorative only.
  */
 const BackgroundEffects = () => {
   return (
-    <>
-      {/* Top Glow Element */}
-      <div
-        className="fixed top-0 left-0 w-[800px] h-[800px] glow-bg pointer-events-none z-[-1]"
-        style={{
-          transform: 'translate(-50%, -50%)',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Bottom Glow Element */}
-      <div
-        className="fixed bottom-0 right-0 w-[1000px] h-[1000px] glow-bg pointer-events-none z-[-1]"
-        style={{
-          transform: 'translate(33%, 33%)',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Secondary Glow - bottom left area */}
-      <div
-        className="fixed bottom-0 left-1/2 w-[600px] h-[600px] glow-bg pointer-events-none z-[-1] opacity-50"
-        style={{
-          transform: 'translate(-50%, 50%)',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* Accent glow - right side mid */}
-      <div
-        className="fixed top-1/3 right-0 w-[500px] h-[500px] glow-bg pointer-events-none z-[-1] opacity-30"
-        style={{
-          transform: 'translate(50%, -50%)',
-        }}
-        aria-hidden="true"
-      />
-    </>
+    <div className="pointer-events-none fixed inset-0 -z-20 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_35%,#ffffff_0%,#f6f7f9_45%,#eceff3_100%)]" />
+      <div className="site-grid absolute inset-0" />
+      <div className="absolute right-[-10%] top-[8%] h-[60vh] w-[60vh] rounded-full bg-[radial-gradient(circle,rgba(245,179,1,0.18)_0%,rgba(245,179,1,0)_70%)] lg:right-[6%]" />
+    </div>
   )
 }
 

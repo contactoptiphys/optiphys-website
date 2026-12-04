@@ -1,45 +1,48 @@
 import React from 'react'
 import Icon from '../ui/Icon'
+import SectionHead from '../ui/SectionHead'
 import { processSteps } from '../../config/automations'
 
-const ProcessStep = ({ step, index, isLast }) => (
-  <div className="relative flex flex-col items-center text-center md:text-left md:items-start">
-    {/* Step number circle */}
-    <div className="relative mb-6">
-      <div className="w-20 h-20 rounded-2xl glass-panel flex items-center justify-center border border-white/10 hover:border-accent-blue/40 transition-colors duration-300">
-        <Icon name={step.icon} size={32} color="#3B82F6" />
+const ProcessStep = ({ step, isLast }) => (
+  <div className="glass relative flex flex-col rounded-3xl p-7">
+    {/* Icon + numbered amber badge */}
+    <div className="flex items-center gap-4 mb-6">
+      <div className="relative">
+        <div className="w-14 h-14 rounded-2xl border border-black/[0.06] bg-white/70 flex items-center justify-center">
+          <Icon name={step.icon} size={28} color="#17191e" />
+        </div>
+        <div className="absolute -top-2 -right-2 grid h-7 w-7 place-items-center rounded-full bg-amber/90 font-mono text-xs font-semibold text-ink">
+          {step.step}
+        </div>
       </div>
-      {/* Step number badge */}
-      <div className="absolute -top-2 -right-2 w-9 h-9 rounded-full bg-accent-blue flex items-center justify-center font-headline text-code-sm font-extrabold text-white shadow-[0_0_15px_rgba(59,130,246,0.6)]">
-        {step.step}
-      </div>
+      <span className="h-px flex-1 bg-black/[0.08]" aria-hidden="true" />
     </div>
 
     {/* Title */}
-    <h3 className="font-headline text-headline-md text-on-surface mb-3">
+    <h3 className="text-xl font-semibold tracking-tight text-ink mb-2">
       {step.title}
     </h3>
 
     {/* Description */}
-    <p className="font-body text-body-md text-on-surface-variant mb-4 leading-relaxed">
+    <p className="text-[15px] leading-relaxed text-ink-2 mb-5">
       {step.description}
     </p>
 
     {/* Bullets */}
-    <ul className="space-y-2 self-stretch">
+    <ul className="mt-auto space-y-2.5 border-t border-black/[0.06] pt-5">
       {step.bullets.map((bullet, i) => (
-        <li key={i} className="flex items-start gap-3 text-on-surface-variant">
-          <span className="material-symbols-outlined text-accent-blue text-lg flex-shrink-0 mt-0.5">
+        <li key={i} className="flex items-start gap-3 text-ink-2">
+          <span className="material-symbols-outlined text-ink text-lg flex-shrink-0 leading-6">
             check_circle
           </span>
-          <span className="font-body text-body-md">{bullet}</span>
+          <span className="text-sm leading-6">{bullet}</span>
         </li>
       ))}
     </ul>
 
-    {/* Connector line (desktop only) */}
+    {/* Connector (desktop only) */}
     {!isLast && (
-      <div className="hidden lg:block absolute top-10 left-full w-full h-px workflow-line -translate-x-12" />
+      <div className="hidden md:block absolute top-1/2 -right-4 w-4 rule-line" aria-hidden="true" />
     )}
   </div>
 )
@@ -48,28 +51,22 @@ const HowItWorksSection = () => {
   return (
     <section
       id="how-it-works"
-      className="py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto"
+      className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24"
     >
-      {/* Section Header */}
-      <div className="text-center mb-16">
-        <span className="inline-block font-label-sm text-label-sm text-accent-blue uppercase tracking-widest mb-4">
-          How It Works
-        </span>
-        <h2 className="font-headline text-headline-lg md:text-headline-xl text-on-surface mb-4">
-          From Chaos to Engineered Output
-        </h2>
-        <p className="font-body text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-          A proven three-step engagement that turns manual operations into automated systems in weeks, not quarters.
-        </p>
+      <div className="mb-12">
+        <SectionHead
+          eyebrow="How it works"
+          title={<>From chaos to <span className="marker">engineered output.</span></>}
+          intro="A proven three-step engagement that turns manual operations into automated systems in weeks, not quarters."
+        />
       </div>
 
       {/* Process Steps */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 lg:gap-16 relative">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {processSteps.map((step, index) => (
           <ProcessStep
             key={step.id}
             step={step}
-            index={index}
             isLast={index === processSteps.length - 1}
           />
         ))}

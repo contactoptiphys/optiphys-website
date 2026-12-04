@@ -1,76 +1,30 @@
-// Design tokens extracted from Stitch design
+// Design tokens
 
 // WhatsApp configuration
 export const whatsappNumber = '917842363232'
 export const whatsappMessage = 'Hello OptiPhys, I would like to know more about your automation services.'
 
+// Mirrors tailwind.config.js → theme.extend.colors (Gemstech-style light theme).
+// Use for inline values (SVG strokes, Icon color props) where a Tailwind class can't reach.
 export const colors = {
-  // Core colors
-  background: '#111318',
-  surface: '#111318',
-  surfaceVariant: '#33353a',
-  surfaceContainerLow: '#1a1b21',
-  surfaceContainer: '#1e2025',
-  surfaceContainerHigh: '#282a2f',
-  surfaceContainerHighest: '#33353a',
-  surfaceDim: '#111318',
-  surfaceBright: '#37393f',
-  surfaceTint: '#adc6ff',
-  'on-background': '#e2e2e9',
-  'on-surface': '#e2e2e9',
-  'on-surface-variant': '#c2c6d6',
-  'on-secondary': '#263143',
-  'on-primary': '#002e6a',
-
-  // Accent colors
-  'accent-blue': '#3B82F6',
-  primary: '#adc6ff',
-  'primary-container': '#4d8eff',
-  'primary-fixed': '#d8e2ff',
-  'primary-fixed-dim': '#adc6ff',
-  'primary-fixed-variant': '#004395',
-  'on-primary-fixed': '#001a42',
-  'on-primary-fixed-variant': '#004395',
-
-  // Tertiary
-  tertiary: '#a4c9ff',
-  'tertiary-container': '#4c93e7',
-  'tertiary-fixed': '#d4e3ff',
-  'tertiary-fixed-dim': '#a4c9ff',
-  'on-tertiary': '#00315d',
-  'on-tertiary-container': '#002a51',
-  'on-tertiary-fixed': '#001c39',
-  'on-tertiary-fixed-variant': '#004883',
-
-  // Secondary
-  secondary: '#bcc7de',
-  'secondary-container': '#3e495d',
-  'secondary-fixed': '#d8e3fb',
-  'secondary-fixed-dim': '#bcc7de',
-  'on-secondary-container': '#aeb9d0',
-
-  // Semantic
-  error: '#ffb4ab',
-  'error-container': '#93000a',
-  'on-error': '#690005',
-  'on-error-container': '#ffdad6',
-
-  // Others
-  outline: '#8c909f',
-  'outline-variant': '#424754',
-  'inverse-surface': '#e2e2e9',
-  'inverse-on-surface': '#2e3036',
-  'inverse-primary': '#005ac2',
-
-  // Surface variants
-  'surface-container-lowest': '#0c0e13',
+  paper: '#f6f5f2',       // page background
+  surface: '#ffffff',
+  ink: '#17191e',         // primary text, dark pill buttons, icons
+  ink2: '#4a4f59',        // secondary text
+  ink3: '#7c828d',        // muted text
+  line: '#e2e0da',
+  lineStrong: '#cfccc4',
+  amber: '#f5b301',       // accent
+  amberSoft: '#fdf3d0',
+  brand: '#b42318',       // signal red, sparingly
+  danger: '#b42318',
+  dangerSoft: '#fbe9e7',
 };
 
 export const fontFamilies = {
-  headline: 'Sora, sans-serif',
-  body: 'Inter, sans-serif',
-  label: 'Inter, sans-serif',
-  code: 'Inter, sans-serif',
+  sans: 'Archivo, ui-sans-serif, system-ui, sans-serif',
+  mono: '"IBM Plex Mono", ui-monospace, monospace',
+  wordmark: 'Sora, sans-serif',
 };
 
 export const fontSizes = {

@@ -8,7 +8,7 @@
 
 **OptiPhys** is a Business Automation Agency website. Built with **React 18 + Vite + Tailwind CSS**.
 
-- **Theme**: Dark glassmorphism, Material Design 3 color tokens
+- **Theme**: Light **Gemstech-style** theme, copied from the sister project at `Desktop/Gemstech cluade/apps/web` (its `globals.css` + `components/site/*`) — warm paper background, frosted white glass panels, ink text, black pill buttons, amber accents (highlighter marker, eyebrow rules, badges), Archivo + IBM Plex Mono
 - **Node**: ESM (`"type": "module"` in package.json)
 - **Port**: Dev server runs on port 3000
 - **Background**: Cinematic scroll-driven SVG animation system (no Three.js)
@@ -41,10 +41,12 @@ website/
 │   │   │   ├── Button.jsx       # primary / secondary / ghost + sizes sm/md/lg
 │   │   │   ├── Card.jsx         # Glass-panel wrapper with hover border
 │   │   │   ├── Icon.jsx         # Material Symbols Outlined wrapper
-│   │   │   ├── Logo.jsx         # OptiPhys image logo + wordmark
+│   │   │   ├── Logo.jsx         # Ink logo mark + "OptiPhys" wordmark
+│   │   │   ├── Eyebrow.jsx      # Uppercase label with amber rule (Gemstech)
+│   │   │   ├── SectionHead.jsx  # Eyebrow + big title left, intro right (Gemstech)
 │   │   │   └── WhatsAppButton.jsx  # Floating wa.me click-to-chat button
 │   │   └── effects/
-│   │       └── BackgroundEffects.jsx  # Radial glows (CSS)
+│   │       └── BackgroundEffects.jsx  # Light radial wash + blueprint grid + amber glow
 │   ├── context/
 │   │   └── ServiceContext.jsx   # Carousel activeIndex + navigation (goToNext/goToPrev)
 │   ├── config/
@@ -58,13 +60,13 @@ website/
 │   │   ├── useScrollProgress.js # Scroll position + mouse + active section
 │   │   └── RevealSection.jsx    # Scroll-fade-in wrapper component
 │   ├── styles/
-│   │   └── index.css            # Tailwind + glass-panel + grid-bg + glow-bg + animations
+│   │   └── index.css            # Tailwind + .glass / .glass-strong / .card-solid / .marker / .site-grid / .rule-line + animations
 │   ├── App.jsx                  # Root — lazy-loads CinematicAnimation, renders all sections
 │   └── main.jsx                 # React entry
 ├── tailwind.config.js           # Custom colors, fonts, spacing
 ├── postcss.config.js
 ├── vite.config.js
-├── public/                      # favicon.svg, optiphys-mark.png, optiphys-logo.png, logo.jpg
+├── public/                      # favicon.svg, optiphys-mark-ink.png (used), optiphys-mark.png (white original), optiphys-logo.png, logo.jpg
 ├── index.html                   # HTML template with SEO meta tags + Google Fonts CDN
 ├── wrangler.jsonc               # Cloudflare deploy config (serves dist/, SPA fallback)
 ├── .env.example                 # VITE_GOOGLE_APPS_SCRIPT_URL template (copy to .env)
@@ -79,34 +81,45 @@ website/
 
 ## Design Tokens
 
-### Colors (Tailwind class names)
+### Colors (Tailwind class names) — Gemstech light theme
+Same values as Gemstech's `globals.css`. Defined in `tailwind.config.js`, mirrored in `src/config/constants.js` → `colors` (for inline SVG / `Icon color` values).
+
 | Token | Hex | Use |
 |-------|-----|-----|
-| `bg-background` / `bg-surface` | `#111318` | Page background |
-| `bg-surface-container` | `#1e2025` | Cards, inputs |
-| `bg-surface-container-low` | `#1a1b21` | Footer |
-| `bg-surface-container-lowest` | `#0c0e13` | Footer bg |
-| `text-on-surface` | `#e2e2e9` | Primary text |
-| `text-on-surface-variant` | `#c2c6d6` | Secondary text |
-| `bg-accent-blue` | `#3B82F6` | Primary CTA |
-| `text-primary` | `#adc6ff` | Blue highlights |
-| `text-error` | `#ffb4ab` | Error/warning icons |
-| `border-white/10` | — | Subtle borders |
+| `bg-paper` | `#f6f5f2` | Page background (warm off-white) |
+| `bg-surface` | `#ffffff` | Solid white |
+| `text-ink` / `bg-ink` | `#17191e` | Primary text, icons, **dark pill buttons**, active carousel dot |
+| `text-ink-2` | `#4a4f59` | Secondary text |
+| `text-ink-3` | `#7c828d` | Muted text, footer headings, placeholders |
+| `border-line` / `border-line-strong` | `#e2e0da` / `#cfccc4` | Borders (also `border-black/[0.06–0.1]`) |
+| `bg-amber` | `#f5b301` | Accent: eyebrow rules, numbered badges, bullet dots, icon tiles, marker |
+| `bg-amber-soft` | `#fdf3d0` | Soft amber fill |
+| `text-danger` / `bg-danger-soft` | `#b42318` / `#fbe9e7` | Form errors |
+| `brand` | `#b42318` | Signal red — focus outline only |
+
+**Rules:** amber is never used for text (fails contrast on white) — only fills, rules and dots with ink on top. Emphasis in headings = `<span className="marker">…</span>` (amber highlighter). WhatsApp green (`#25D366`) is the only off-palette color.
 
 ### Typography
-- **Sora** (headlines): `font-headline` + `text-headline-{sm|md|lg|xl}`
-- **Inter** (body): `font-body` + `text-body-{md|lg}`, `font-label`, `font-code`
+- **Archivo** (everything): `font-sans` (also aliased as `font-headline`/`font-body`/`font-label`). Headings are semibold with tight tracking, e.g. `text-3xl md:text-[2.75rem] font-semibold leading-[1.1] tracking-tight`; hero h1 `text-[2.75rem] sm:text-6xl lg:text-[4.5rem]`
+- **IBM Plex Mono**: `font-mono` — numbers (metrics, phone, step badges, card indexes, carousel counter, "FLOW")
+- **Sora 600** (logo wordmark only): `font-wordmark`
+- All loaded from Google Fonts in `index.html`
 
 ### Spacing
 - `px-margin-mobile` = 20px / `px-margin-desktop` = 48px
-- `max-w-container-max` = 1280px
+- `max-w-container-max` = 1152px; sections use `relative mx-auto max-w-6xl px-4 md:px-6` like Gemstech
 - `gap-gutter` = 24px / `pt-stack-lg` = 32px
 
 ### Custom CSS Classes (in `index.css`)
-- `.glass-panel` — `rgba(30,41,59,0.4)` + `backdrop-filter: blur(32px)` + `border: 1px solid rgba(255,255,255,0.1)`
-- `.grid-bg` — 64px grid pattern
-- `.glow-bg` — radial blue gradient
-- `.workflow-line` — horizontal gradient line
+- `.glass` — frosted white panel (62% white + blur 18px + inset highlight + soft shadow): cards, chips, secondary buttons
+- `.glass-strong` — stronger frosted panel (82%): header bar, footer, carousel card, feature panels, forms
+- `.card-solid` — near-opaque white with no blur, for the 3D flip cards (`backdrop-filter` breaks inside `preserve-3d`). Use `<Card solid>`
+- `.marker` — amber highlighter stroke under a phrase in a heading
+- `.site-grid` — faint 56px blueprint grid with a radial fade mask
+- `.rule-line` — 1px `rgba(23,25,30,0.08)` hairline
+- `::selection` amber; `:focus-visible` 2px signal-red outline
+
+**Nested glass gotcha:** a `backdrop-filter` element inside another one doesn't blur (e.g. a dropdown inside the glass header) — use solid `bg-white` there.
 
 ---
 
@@ -128,11 +141,13 @@ All links use `href="#section-id"` with `scrollToId()` for smooth scrolling. No 
 
 ## Buttons
 
-- **Primary** (`bg-accent-blue` + glow shadow + active scale)
-- **Secondary** (`.glass-panel` + hover bg)
-- **Ghost** (text-only + hover bg)
+Pill buttons, same as Gemstech's `pill()` helper (`rounded-full`, lift `-translate-y-0.5` on hover):
+- **Primary** — `bg-ink` white text + soft dark shadow
+- **Secondary** — `.glass` ink text
+- **Amber** — `bg-amber` ink text + amber shadow
+- **Ghost** — text only
 
-Sizes: `sm` / `md` (default) / `lg`
+Sizes: `sm` (h-9) / `md` (h-11, default) / `lg` (h-12). Icons go inside as children, e.g. `Explore Workflows <Icon name="arrow_forward" size={18} />`.
 
 All buttons use the `onClick` prop. No `<a>` tags for CTAs — use `<Button onClick={...}>` unless navigating to a new URL.
 
@@ -142,18 +157,19 @@ All buttons use the `onClick` prop. No `<a>` tags for CTAs — use `<Button onCl
 
 **OptiPhys** uses an image logo with the wordmark "OptiPhys" rendered as text with a vertical cut through the "O". See `src/components/ui/Logo.jsx`.
 
-**Image:** `public/optiphys-mark.png` — the company's AI logo mark
+**Image:** `public/optiphys-mark-ink.png` — the company mark recoloured to ink `#17191e` (generated from the white `optiphys-mark.png`, same alpha) so it shows on the light theme
 
 **Props:**
 - `size` (number, default 64) — logo mark size in px
+- `cutColor` (string, default `#fbfbfa`) — colour of the cut line through the "O"; must match what is behind the logo (the white glass bars)
 - `className` (string) — extra wrapper classes
 
-**Vertical cut in "O":** A 2px vertical line spans the full height of the "O" in the page background color (`#111318`), creating a clean split effect.
+**Vertical cut in "O":** A 2px vertical line spans the full height of the "O" in `cutColor` (matches the white glass header/footer), creating a clean split effect.
 
 **Usage:**
 ```jsx
-<Logo size={72} /> {/* Header - 72px logo + "OptiPhys" wordmark */}
-<Logo size={72} /> {/* Footer - same */}
+<Logo size={48} /> {/* Header + Contact page header (h-16 glass bar, max-w-4xl — narrower than the page) */}
+<Logo size={52} /> {/* Footer */}
 ```
 
 The favicon at `public/favicon.svg` is a static SVG snapshot for browser tab display.
@@ -173,7 +189,7 @@ The favicon at `public/favicon.svg` is a static SVG snapshot for browser tab dis
 - **Surface kinds** — `message`, `lead`, `event`, `action`, `idea`, `content`, `document`, `core`, `filter`, `priority`, `spam`, `schedule`, `grid`, `table`, `notify` — each renders with distinct visual treatment.
 - **Intro float** — At `scrollY = 0`, `intro = 1` and the hero group animates with `automation-hero-float`. As the user scrolls, `intro` fades from 1 → 0 over the first ~55vh of scroll, transitioning from the floating hero intro into the scroll-driven scene morphing.
 - **Outro** — Near the bottom of the page, `outro` ramps from 0 → 1 as the viewport approaches the end, fading in the final lead-into-sales-system visual.
-- **Overlay** — Dynamic dark gradient ensures text readability over the animation.
+- **Overlay** — Dynamic paper-coloured wash (`rgba(246,245,242,…)`) keeps text readable over the animation, plus an extra `bg-paper/50` wash on phones (`md:hidden`). Surfaces are white with ink lines and amber dots/rings; connectors are `#7c828d`.
 - **Accessibility** — `prefers-reduced-motion` disables all motion; `aria-hidden="true"` prevents screen readers from reading the decorative SVG.
 
 **Scene → Service Mapping:**
@@ -187,14 +203,14 @@ The favicon at `public/favicon.svg` is a static SVG snapshot for browser tab dis
 | 5 | Email SPAM Control | Email stream → Filter → Priority vs Spam |
 | 6 | WhatsApp Lead Automation | Message → Response → Lead → CRM → Notification |
 
-### BackgroundEffects.jsx (Layer 2: z-[-1])
-`src/components/effects/BackgroundEffects.jsx` — 4 radial gradient divs in corners.
+### BackgroundEffects.jsx (Layer 0: -z-20, below the animation)
+`src/components/effects/BackgroundEffects.jsx` — same backdrop as Gemstech's `HelmetBackground`: white → cool-grey radial wash, `.site-grid` blueprint grid, amber radial glow top-right.
 
 ---
 
 ## Accessibility
 
-- **Skip link** — "Skip to main content" link appears on keyboard focus (top-left, blue button)
+- **Skip link** — "Skip to main content" link appears on keyboard focus (top-left, ink pill)
 - **Skip target** — `id="hero"` on the HeroSection for skip link destination
 - **Main landmark** — `<main id="main-content" role="main">` wraps all content sections
 - **`aria-hidden`** — CinematicAnimation and BackgroundEffects are hidden from screen readers
@@ -290,7 +306,7 @@ npm run preview      # Preview production build
 
 **Bundle size** (measured 2026-12-04):
 - Main bundle: ~191 kB (60 kB gzip)
-- CSS: ~29 kB (6.3 kB gzip)
+- CSS: ~25 kB (5.6 kB gzip)
 - **CinematicAnimation chunk (lazy): ~7.4 kB (2.7 kB gzip)** — lightweight SVG animation
 
 ### Deploy (Cloudflare)
@@ -309,12 +325,13 @@ npm run preview      # Preview production build
 6. Add navigation link in `src/config/footer.js` → `navigation` array
 
 ### Adding a new icon
-Use Material Symbols Outlined names: `<Icon name="bolt" size={24} color="#adc6ff" />`
+Use Material Symbols Outlined names: `<Icon name="bolt" size={24} color="#17191e" />` (icons are ink; use `colors.ink` from `constants.js`)
 
 ### Styling with Tailwind
 - Use design-token classes (`bg-surface`, `text-on-surface`) instead of arbitrary hex
-- `.glass-panel` class provides the frosted glass effect
-- `.workflow-line` creates gradient separator lines
+- `<Card>` gives a `.glass` rounded-3xl card; `<Card solid>` for flip cards
+- Section headings: use `<SectionHead eyebrow title intro />` with a `marker` span in the title
+- `.rule-line` creates hairline separator lines
 
 ### Form validation
 Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear errors on `handleChange`.
@@ -332,7 +349,7 @@ Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear er
 | Premium single-service carousel with smooth slide transitions | ✅ Done |
 | Contact page (full-page form with 7-service dropdown) | ✅ Done |
 | "Let's Talk" landing section removed (replaced by Contact page) | ✅ Done |
-| Header right-aligned blue "Contact Us" button (single CTA) | ✅ Done |
+| Header right-aligned "Contact Us" button (single CTA) | ✅ Done |
 | Hero CTA reduced to "Explore Workflows" only | ✅ Done |
 | Smooth scroll navigation | ✅ Done |
 | Mobile menu | ✅ Done |
@@ -347,6 +364,9 @@ Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear er
 | Floating WhatsApp click-to-chat button | ✅ Done |
 | Real phone number on Contact page (+91 78423 63232) | ✅ Done |
 | Cloudflare deploy config (`wrangler.jsonc`) | ✅ Done |
+| Gemstech-style light theme (glass panels, pill buttons, amber marker, Archivo) | ✅ Done |
+| Hero slogan "Work smarter. / Let automation handle the rest." — centred, two lines, marker on line 2 | ✅ Done |
+| Narrower header bar (max-w-4xl, normal h-16 height); hazard tape stripe removed | ✅ Done |
 | CLAUDE.md documentation | ✅ Done |
 
 ### Legacy files removed

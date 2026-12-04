@@ -3,7 +3,7 @@ import Button from '../ui/Button'
 import Icon from '../ui/Icon'
 
 const INPUT_CLASSES =
-  'w-full bg-surface-container border border-white/10 rounded-lg px-4 py-3 font-body text-body-md text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:border-accent-blue/60 focus:ring-2 focus:ring-accent-blue/20 transition-all duration-200'
+  'w-full bg-surface-container border border-white/10 rounded-lg px-4 py-3 font-body text-body-md text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:border-accent/60 focus:ring-2 focus:ring-accent/20 transition-all duration-200'
 
 const LABEL_CLASSES = 'block font-label-sm text-label-sm text-on-surface mb-2'
 
@@ -65,8 +65,8 @@ const ContactSection = ({ isVisible }) => {
     return (
       <section id="contact" className="py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-accent-blue/20 flex items-center justify-center mx-auto mb-6">
-            <Icon name="check_circle" size={40} color="#3B82F6" />
+          <div className="w-20 h-20 rounded-full bg-accent/20 flex items-center justify-center mx-auto mb-6">
+            <Icon name="check_circle" size={40} color="#EE6A5C" />
           </div>
           <h2 className="font-headline text-headline-lg text-on-surface mb-4">
             Message Received!
@@ -90,7 +90,7 @@ const ContactSection = ({ isVisible }) => {
       <div className="max-w-2xl mx-auto">
         {/* Section Header */}
         <div className="text-center mb-12">
-          <span className="inline-block font-label-sm text-label-sm text-accent-blue uppercase tracking-widest mb-4">
+          <span className="inline-block font-label-sm text-label-sm text-primary uppercase tracking-widest mb-4">
             Let's Talk
           </span>
           <h2 className="font-headline text-headline-lg md:text-headline-xl text-on-surface mb-4">
@@ -122,7 +122,7 @@ const ContactSection = ({ isVisible }) => {
               />
               {errors.name && (
                 <p id="name-error" className={ERROR_CLASSES}>
-                  <Icon name="error" size={14} color="#ffb4ab" />
+                  <Icon name="error" size={14} color="#F2B84B" />
                   {errors.name}
                 </p>
               )}
@@ -145,7 +145,7 @@ const ContactSection = ({ isVisible }) => {
               />
               {errors.email && (
                 <p id="email-error" className={ERROR_CLASSES}>
-                  <Icon name="error" size={14} color="#ffb4ab" />
+                  <Icon name="error" size={14} color="#F2B84B" />
                   {errors.email}
                 </p>
               )}
@@ -185,7 +185,7 @@ const ContactSection = ({ isVisible }) => {
             />
             {errors.message && (
               <p id="message-error" className={ERROR_CLASSES}>
-                <Icon name="error" size={14} color="#ffb4ab" />
+                <Icon name="error" size={14} color="#F2B84B" />
                 {errors.message}
               </p>
             )}

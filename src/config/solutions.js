@@ -9,7 +9,6 @@ export const solutions = [
       { value: '42%', label: 'Avg. churn reduction' },
       { value: '6.2x', label: 'Faster onboarding' },
     ],
-    accent: 'from-blue-500/20 to-cyan-500/10',
   },
   {
     id: 'ecommerce',
@@ -20,7 +19,6 @@ export const solutions = [
       { value: '28%', label: 'Revenue recovered' },
       { value: '4 hrs', label: 'Saved daily' },
     ],
-    accent: 'from-violet-500/20 to-fuchsia-500/10',
   },
   {
     id: 'services',
@@ -31,7 +29,6 @@ export const solutions = [
       { value: '3.5x', label: 'Throughput' },
       { value: '92%', label: 'Client retention' },
     ],
-    accent: 'from-emerald-500/20 to-teal-500/10',
   },
   {
     id: 'enterprise',
@@ -42,7 +39,6 @@ export const solutions = [
       { value: '99.99%', label: 'Uptime SLA' },
       { value: 'SOC2', label: 'Type II certified' },
     ],
-    accent: 'from-amber-500/20 to-orange-500/10',
   },
 ]
 

@@ -11,77 +11,73 @@ const HeroSection = () => {
   return (
     <section
       id="hero"
-      className="relative pt-32 pb-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto text-center flex flex-col items-center"
+      className="relative mx-auto max-w-6xl px-4 md:px-6 pt-20 md:pt-28 pb-24"
     >
-      {/* Title with gradient text */}
-      <h1 className="font-headline text-headline-lg-mobile md:text-headline-xl max-w-4xl mx-auto mb-6 text-on-surface">
-        Stop Wasting Time on Work Your{' '}
-        <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent-blue to-primary">
-          Business Can Automate.
+      {/* Text block — centred, slogan on two lines */}
+      <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+        <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-ink-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
+          Business automation · Hyderabad, India
         </span>
-      </h1>
 
-      {/* Subtitle */}
-      <p className="font-body text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-12">
-        We build intelligent workflow engines that replace manual chaos with precise, automated systems. Focus on growth, not repetitive tasks.
-      </p>
+        <h1 className="mt-6 text-[2.5rem] font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl md:text-6xl lg:text-[4.25rem]">
+          <span className="block">Work smarter.</span>
+          <span className="block">
+            <span className="marker">Let automation handle the rest.</span>
+          </span>
+        </h1>
 
-      {/* CTA Buttons */}
-      <div className="flex justify-center mb-20">
-        <Button variant="primary" size="lg" onClick={handleExploreWorkflows}>
-          Explore Workflows
-        </Button>
+        <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
+          Every copy-paste, follow-up and routine reply costs hours your team never gets back. We automate that work, so your people can focus on growth.
+        </p>
+
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <Button variant="primary" size="lg" onClick={handleExploreWorkflows}>
+            Explore Workflows <Icon name="arrow_forward" size={18} />
+          </Button>
+        </div>
       </div>
 
       {/* Hero Transformation Diagram */}
-      <div className="w-full max-w-5xl glass-panel rounded-xl p-8 relative overflow-hidden">
-        {/* Decorative gradient overlay (replaces external image) */}
-        <div
-          className="absolute inset-0 opacity-40"
-          aria-hidden="true"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.25), transparent 70%)',
-          }}
-        />
-
-        {/* Workflow lines (decorative) */}
-        <div className="absolute top-1/2 left-0 w-full h-px workflow-line opacity-30" />
+      <div className="glass-strong relative mt-20 w-full overflow-hidden rounded-3xl p-8">
+        {/* Workflow line (decorative) */}
+        <div className="absolute top-1/2 left-0 w-full rule-line" aria-hidden="true" />
 
         {/* Diagram Content */}
-        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8 h-64">
+        <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8 md:h-64 py-4 md:py-0">
           {/* Manual Side */}
-          <div className="flex-1 flex flex-col items-center opacity-70">
-            <span className="font-label-sm text-label-sm text-on-surface-variant mb-4 tracking-widest uppercase">
+          <div className="flex-1 flex flex-col items-center">
+            <span className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-ink-3">
               Manual Work
             </span>
             <div className="flex gap-4">
-              <Icon name="description" size={32} color="#ffb4ab" />
-              <Icon name="schedule" size={32} color="#ffb4ab" />
-              <Icon name="warning" size={32} color="#ffb4ab" />
+              <Icon name="description" size={32} color="#7c828d" />
+              <Icon name="schedule" size={32} color="#7c828d" />
+              <Icon name="warning" size={32} color="#7c828d" />
             </div>
           </div>
 
           {/* Engine */}
-          <div className="flex-shrink-0 w-32 h-32 rounded-full border border-accent-blue/50 flex items-center justify-center relative shadow-[0_0_30px_rgba(59,130,246,0.3)] bg-surface-dim">
+          <div className="relative flex h-32 w-32 flex-shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white shadow-[0_18px_40px_-20px_rgba(23,25,30,0.35)]">
             <div
-              className="absolute inset-2 border border-accent-blue rounded-full animate-[spin_10s_linear_infinite] border-t-transparent"
+              className="absolute inset-2 rounded-full border-2 border-amber border-t-transparent animate-[spin_10s_linear_infinite] motion-reduce:animate-none"
               aria-hidden="true"
             />
-            <span className="font-headline text-headline-md font-extrabold text-primary">
+            <span className="font-mono text-xl font-medium tracking-tight text-ink">
               FLOW
             </span>
           </div>
 
           {/* Automated Side */}
           <div className="flex-1 flex flex-col items-center">
-            <span className="font-label-sm text-label-sm text-primary mb-4 tracking-widest uppercase">
+            <span className="mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
               Automated System
             </span>
             <div className="flex gap-4">
-              <Icon name="check_circle" size={32} color="#adc6ff" />
-              <Icon name="trending_up" size={32} color="#adc6ff" />
-              <Icon name="bolt" size={32} color="#adc6ff" />
+              <Icon name="check_circle" size={32} color="#17191e" />
+              <Icon name="trending_up" size={32} color="#17191e" />
+              <Icon name="bolt" size={32} color="#17191e" />
             </div>
           </div>
         </div>

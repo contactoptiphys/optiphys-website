@@ -1,16 +1,22 @@
 import React from 'react'
 
+/**
+ * Frosted white card (Gemstech `.glass`, rounded-3xl).
+ * `solid` swaps the blur for a near-opaque white — needed inside 3D flip cards,
+ * where backdrop-filter does not render reliably.
+ */
 const Card = ({
   children,
   className = '',
   hover = true,
+  solid = false,
   onClick,
   ...props
 }) => {
-  const baseStyles = 'glass-panel p-6 rounded-xl'
+  const baseStyles = `${solid ? 'card-solid' : 'glass'} p-6 rounded-3xl`
 
   const hoverStyles = hover
-    ? 'hover:border-accent-blue/50 transition-colors duration-300 group'
+    ? 'transition-all duration-300 hover:bg-white/80 group'
     : ''
 
   return (

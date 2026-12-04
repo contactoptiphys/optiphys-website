@@ -2,14 +2,15 @@ import React, { useState } from 'react'
 import Button from '../ui/Button'
 import Icon from '../ui/Icon'
 import Logo from '../ui/Logo'
+import Eyebrow from '../ui/Eyebrow'
 import { automations } from '../../config/automations'
 
 const INPUT_CLASSES =
-  'w-full bg-surface-container border border-white/10 rounded-lg px-4 py-3 font-body text-body-md text-on-surface placeholder-on-surface-variant/50 focus:outline-none focus:border-accent-blue/60 focus:ring-2 focus:ring-accent-blue/20 transition-all duration-200'
+  'w-full h-11 rounded-xl border border-black/[0.1] bg-white/80 px-4 text-[15px] text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none transition-colors duration-200'
 
-const LABEL_CLASSES = 'block font-label-sm text-label-sm text-on-surface mb-2'
+const LABEL_CLASSES = 'block text-sm font-medium text-ink mb-1.5'
 
-const ERROR_CLASSES = 'text-error text-label-sm mt-1.5 flex items-center gap-1'
+const ERROR_CLASSES = 'text-danger text-xs mt-1.5 flex items-center gap-1'
 
 const ContactPage = ({ onBack }) => {
   const [formState, setFormState] = useState({
@@ -105,18 +106,18 @@ const ContactPage = ({ onBack }) => {
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-background grid-bg flex items-center justify-center px-margin-mobile md:px-margin-desktop">
-        <div className="max-w-2xl mx-auto text-center">
-          <div className="w-20 h-20 rounded-full bg-accent-blue/20 flex items-center justify-center mx-auto mb-6">
-            <Icon name="check_circle" size={40} color="#3B82F6" />
+      <div className="min-h-screen flex items-center justify-center px-4 md:px-6">
+        <div className="glass-strong max-w-2xl mx-auto text-center rounded-3xl p-10 md:p-14">
+          <div className="w-20 h-20 rounded-full bg-amber/90 flex items-center justify-center mx-auto mb-6">
+            <Icon name="check_circle" size={40} color="#17191e" />
           </div>
-          <h2 className="font-headline text-headline-lg text-on-surface mb-4">
-            Service Booked Successfully!
+          <h2 className="text-3xl md:text-[2.5rem] font-semibold leading-[1.1] tracking-tight text-ink mb-4">
+            Service booked <span className="marker">successfully!</span>
           </h2>
-          <p className="font-body text-body-lg text-on-surface-variant mb-8">
+          <p className="text-lg leading-relaxed text-ink-2 mb-8">
             Thank you for choosing OptiPhys. We'll reach out within one business day to discuss your automation needs.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button variant="secondary" onClick={onBack}>
               Back to Home
             </Button>
@@ -136,43 +137,44 @@ const ContactPage = ({ onBack }) => {
   }
 
   return (
-    <div className="min-h-screen bg-background grid-bg">
-      {/* Header */}
-      <header className="border-b border-white/10 bg-surface/80 backdrop-blur-xl">
-        <div className="flex justify-between items-center h-20 px-margin-desktop max-w-container-max mx-auto">
-          <button onClick={onBack} className="flex items-center gap-2 text-on-surface-variant hover:text-on-surface transition-colors">
-            <Icon name="arrow_back" size={24} />
-            <span className="font-label-sm text-label-sm">Back</span>
+    <div className="min-h-screen">
+      {/* Header — floating glass bar, same as the landing page */}
+      <header className="sticky top-0 z-50 px-3 pt-3 md:px-6">
+        <div className="glass-strong mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 rounded-2xl pl-2 pr-3 sm:pr-4">
+          <button onClick={onBack} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-ink-2 hover:bg-black/[0.04] hover:text-ink transition-colors">
+            <Icon name="arrow_back" size={18} />
+            Back
           </button>
-          <Logo size={64} />
+          <Logo size={48} />
           <div className="w-20" /> {/* Spacer for centering */}
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+      <main className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Side - Company Info */}
           <div className="flex flex-col justify-center">
-            <div className="glass-panel p-8 md:p-10 rounded-2xl">
-              <h1 className="font-headline text-headline-lg text-on-surface mb-2">
-                Get in Touch
+            <div className="glass p-8 md:p-10 rounded-3xl">
+              <Eyebrow>Contact</Eyebrow>
+              <h1 className="mt-4 text-3xl md:text-[2.75rem] font-semibold leading-[1.1] tracking-tight text-ink mb-4">
+                Get in <span className="marker">touch.</span>
               </h1>
-              <p className="font-body text-body-lg text-on-surface-variant mb-8">
+              <p className="text-[15px] leading-relaxed text-ink-2 mb-8">
                 Ready to automate your business? Let's discuss how OptiPhys can help streamline your operations.
               </p>
 
               <div className="space-y-6">
                 {/* Email */}
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-accent-blue/10 flex items-center justify-center flex-shrink-0">
-                    <Icon name="mail" size={24} color="#3B82F6" />
+                  <div className="w-11 h-11 rounded-full bg-amber/90 flex items-center justify-center flex-shrink-0">
+                    <Icon name="mail" size={20} color="#17191e" />
                   </div>
                   <div>
-                    <p className="font-label-sm text-label-sm text-on-surface-variant mb-1">Email Us</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3 mb-1">Email Us</p>
                     <a
                       href="mailto:contact.optiphys@gmail.com"
-                      className="font-body text-body-md text-on-surface hover:text-accent-blue transition-colors"
+                      className="text-[15px] text-ink hover:underline"
                     >
                       contact.optiphys@gmail.com
                     </a>
@@ -181,23 +183,23 @@ const ContactPage = ({ onBack }) => {
 
                 {/* Phone */}
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-accent-blue/10 flex items-center justify-center flex-shrink-0">
-                    <Icon name="phone" size={24} color="#3B82F6" />
+                  <div className="w-11 h-11 rounded-full bg-amber/90 flex items-center justify-center flex-shrink-0">
+                    <Icon name="phone" size={20} color="#17191e" />
                   </div>
                   <div>
-                    <p className="font-label-sm text-label-sm text-on-surface-variant mb-1">Call Us</p>
-                    <p className="font-body text-body-md text-on-surface">+91 78423 63232</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3 mb-1">Call Us</p>
+                    <a href="tel:+917842363232" className="font-mono text-[15px] text-ink hover:underline">+91 78423 63232</a>
                   </div>
                 </div>
 
                 {/* Location */}
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-accent-blue/10 flex items-center justify-center flex-shrink-0">
-                    <Icon name="location_on" size={24} color="#3B82F6" />
+                  <div className="w-11 h-11 rounded-full bg-amber/90 flex items-center justify-center flex-shrink-0">
+                    <Icon name="location_on" size={20} color="#17191e" />
                   </div>
                   <div>
-                    <p className="font-label-sm text-label-sm text-on-surface-variant mb-1">Location</p>
-                    <p className="font-body text-body-md text-on-surface">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3 mb-1">Location</p>
+                    <p className="text-[15px] text-ink">
                       Hyderabad, Telangana<br />
                       India
                     </p>
@@ -206,10 +208,10 @@ const ContactPage = ({ onBack }) => {
               </div>
 
               {/* Divider */}
-              <div className="workflow-line my-8" />
+              <div className="rule-line my-8" aria-hidden="true" />
 
               {/* Company tagline */}
-              <p className="font-body text-body-md text-on-surface-variant italic">
+              <p className="text-[15px] text-ink-2 italic">
                 "Streamlining businesses with intelligent automation solutions."
               </p>
             </div>
@@ -217,16 +219,16 @@ const ContactPage = ({ onBack }) => {
 
           {/* Right Side - Form */}
           <div>
-            <div className="glass-panel p-8 md:p-10 rounded-2xl">
-              <h2 className="font-headline text-headline-md text-on-surface mb-6">
+            <div className="glass-strong p-8 md:p-10 rounded-3xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-ink mb-6">
                 Book a Service With Us
               </h2>
 
-              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 {/* Name */}
                 <div>
                   <label htmlFor="name" className={LABEL_CLASSES}>
-                    Full Name <span className="text-error">*</span>
+                    Full Name <span className="text-danger">*</span>
                   </label>
                   <input
                     id="name"
@@ -241,7 +243,7 @@ const ContactPage = ({ onBack }) => {
                   />
                   {errors.name && (
                     <p id="name-error" className={ERROR_CLASSES}>
-                      <Icon name="error" size={14} color="#ffb4ab" />
+                      <Icon name="error" size={14} color="#b42318" />
                       {errors.name}
                     </p>
                   )}
@@ -250,7 +252,7 @@ const ContactPage = ({ onBack }) => {
                 {/* Email */}
                 <div>
                   <label htmlFor="email" className={LABEL_CLASSES}>
-                    Email Address <span className="text-error">*</span>
+                    Email Address <span className="text-danger">*</span>
                   </label>
                   <input
                     id="email"
@@ -265,7 +267,7 @@ const ContactPage = ({ onBack }) => {
                   />
                   {errors.email && (
                     <p id="email-error" className={ERROR_CLASSES}>
-                      <Icon name="error" size={14} color="#ffb4ab" />
+                      <Icon name="error" size={14} color="#b42318" />
                       {errors.email}
                     </p>
                   )}
@@ -308,34 +310,34 @@ const ContactPage = ({ onBack }) => {
                 {/* Service Selection */}
                 <div>
                   <label htmlFor="service" className={LABEL_CLASSES}>
-                    Service Interested In <span className="text-error">*</span>
+                    Service Interested In <span className="text-danger">*</span>
                   </label>
                   <select
                     id="service"
                     name="service"
                     value={formState.service}
                     onChange={handleChange}
-                    className={`${INPUT_CLASSES} cursor-pointer appearance-none bg-surface-container`}
+                    className={`${INPUT_CLASSES} cursor-pointer appearance-none pr-10`}
                     style={{
-                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23c2c6d6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
+                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%237c828d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
                       backgroundRepeat: 'no-repeat',
                       backgroundPosition: 'right 12px center',
                       backgroundSize: '20px',
                     }}
                     aria-describedby={errors.service ? 'service-error' : undefined}
                   >
-                    <option value="" disabled className="text-on-surface-variant">
+                    <option value="" disabled>
                       Select a service...
                     </option>
                     {automations.map((service) => (
-                      <option key={service.id} value={service.id} className="text-on-surface bg-surface-container">
+                      <option key={service.id} value={service.id}>
                         {service.title}
                       </option>
                     ))}
                   </select>
                   {errors.service && (
                     <p id="service-error" className={ERROR_CLASSES}>
-                      <Icon name="error" size={14} color="#ffb4ab" />
+                      <Icon name="error" size={14} color="#b42318" />
                       {errors.service}
                     </p>
                   )}
@@ -343,9 +345,9 @@ const ContactPage = ({ onBack }) => {
 
                 {/* Submit Error */}
                 {submitError && (
-                  <div className="flex items-start gap-2 p-3 rounded-lg bg-error/10 border border-error/30">
-                    <Icon name="error" size={18} color="#ffb4ab" className="flex-shrink-0 mt-0.5" />
-                    <p className="font-body text-body-sm text-error">{submitError}</p>
+                  <div className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger/20">
+                    <Icon name="error" size={18} color="#b42318" className="flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-danger">{submitError}</p>
                   </div>
                 )}
 

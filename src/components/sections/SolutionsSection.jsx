@@ -2,45 +2,37 @@ import React from 'react'
 import Card from '../ui/Card'
 import Icon from '../ui/Icon'
 import Button from '../ui/Button'
+import SectionHead from '../ui/SectionHead'
 import { solutions } from '../../config/solutions'
 
-const SolutionCard = ({ solution, onSelect }) => (
-  <Card className="group relative overflow-hidden h-full flex flex-col">
-    {/* Accent gradient overlay */}
-    <div
-      className={`absolute -top-20 -right-20 w-64 h-64 rounded-full blur-3xl opacity-50 bg-gradient-to-br ${solution.accent} pointer-events-none group-hover:opacity-80 transition-opacity duration-500`}
-      aria-hidden="true"
-    />
-
-    {/* Content */}
-    <div className="relative z-10 flex flex-col h-full">
-      {/* Icon */}
-      <div className="w-14 h-14 rounded-xl bg-surface border border-white/10 group-hover:border-accent-blue/30 transition-colors duration-300 flex items-center justify-center mb-6">
-        <Icon name={solution.icon} size={28} color="#adc6ff" />
-      </div>
-
-      {/* Title & Description */}
-      <h3 className="font-headline text-headline-md text-on-surface mb-3">
-        {solution.title}
-      </h3>
-      <p className="font-body text-body-md text-on-surface-variant mb-6 leading-relaxed">
-        {solution.description}
-      </p>
-
-      {/* Metrics */}
-      <div className="grid grid-cols-2 gap-4 pt-6 mt-auto border-t border-white/5">
-        {solution.metrics.map((metric, i) => (
-          <div key={i}>
-            <div className="font-headline text-headline-md text-accent-blue font-extrabold">
-              {metric.value}
-            </div>
-            <div className="font-label-sm text-label-sm text-on-surface-variant mt-1">
-              {metric.label}
-            </div>
-          </div>
-        ))}
-      </div>
+const SolutionCard = ({ solution }) => (
+  <Card className="relative h-full flex flex-col p-7 hover:-translate-y-1">
+    {/* Icon */}
+    <div className="w-12 h-12 rounded-2xl border border-black/[0.06] bg-white/70 flex items-center justify-center mb-6">
+      <Icon name={solution.icon} size={24} color="#17191e" />
     </div>
+
+    {/* Title & Description */}
+    <h3 className="text-xl font-semibold tracking-tight text-ink mb-2">
+      {solution.title}
+    </h3>
+    <p className="text-[15px] leading-relaxed text-ink-2 mb-6">
+      {solution.description}
+    </p>
+
+    {/* Metrics */}
+    <dl className="grid grid-cols-2 gap-4 pt-6 mt-auto border-t border-black/[0.06]">
+      {solution.metrics.map((metric, i) => (
+        <div key={i}>
+          <dd className="font-mono text-3xl font-medium tracking-tight text-ink">
+            {metric.value}
+          </dd>
+          <dt className="mt-1.5 text-sm leading-snug text-ink-2">
+            {metric.label}
+          </dt>
+        </div>
+      ))}
+    </dl>
   </Card>
 )
 
@@ -48,33 +40,30 @@ const SolutionsSection = ({ onCtaClick }) => {
   return (
     <section
       id="solutions"
-      className="py-24 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto"
+      className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24"
     >
-      {/* Section Header */}
-      <div className="text-center mb-16">
-        <span className="inline-block font-label-sm text-label-sm text-accent-blue uppercase tracking-widest mb-4">
-          Solutions
-        </span>
-        <h2 className="font-headline text-headline-lg md:text-headline-xl text-on-surface mb-4">
-          Tailored to Your Industry
-        </h2>
-        <p className="font-body text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-          Pre-engineered playbooks we adapt to your stack. Each one ships with benchmarks, dashboards, and a dedicated success manager.
-        </p>
-      </div>
+      <div className="glass-strong overflow-hidden rounded-[2rem]">
+        <div className="p-7 md:p-12">
+          <SectionHead
+            eyebrow="Solutions"
+            title={<>Tailored to <span className="marker">your industry.</span></>}
+            intro="Pre-engineered playbooks we adapt to your stack. Each one ships with benchmarks, dashboards, and a dedicated success manager."
+          />
 
-      {/* Solutions Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-        {solutions.map((solution) => (
-          <SolutionCard key={solution.id} solution={solution} />
-        ))}
-      </div>
+          {/* Solutions Grid */}
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {solutions.map((solution) => (
+              <SolutionCard key={solution.id} solution={solution} />
+            ))}
+          </div>
 
-      {/* Bottom CTA */}
-      <div className="text-center">
-        <Button variant="primary" size="lg" onClick={onCtaClick}>
-          See If We Fit Your Stack
-        </Button>
+          {/* Bottom CTA */}
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Button variant="primary" size="lg" onClick={onCtaClick}>
+              See If We Fit Your Stack <Icon name="arrow_forward" size={18} />
+            </Button>
+          </div>
+        </div>
       </div>
     </section>
   )

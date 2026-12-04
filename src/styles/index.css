@@ -8,59 +8,99 @@
   }
 
   body {
-    @apply bg-background text-on-background font-body antialiased overflow-x-hidden relative min-h-screen grid-bg;
+    @apply bg-paper text-ink font-sans antialiased overflow-x-hidden relative min-h-screen;
   }
 
-  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #111318;
+    background: #f6f5f2;
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #33353a;
+    background: #cfccc4;
     border-radius: 4px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #424754;
+    background: #7c828d;
+  }
+
+  ::selection {
+    background: rgba(245, 179, 1, 0.45);
+    color: #17191e;
+  }
+
+  :focus-visible {
+    outline: 2px solid #b42318;
+    outline-offset: 2px;
   }
 }
 
+/*
+ * Gemstech-style light theme. Same utilities as the Gemstech public site
+ * (Gemstech cluade/apps/web/src/app/globals.css) so the two sites read as one family.
+ */
 @layer components {
-  /* Glass Panel Effect */
-  .glass-panel {
-    background: rgba(30, 41, 59, 0.4);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+  /* Frosted white panel — cards, chips, secondary buttons */
+  .glass {
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 12px 32px -16px rgba(23, 25, 30, 0.22);
   }
 
-  /* Grid Background Pattern */
-  .grid-bg {
+  /* Stronger frosted panel — header bar, footer, feature panels, forms */
+  .glass-strong {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 18px 40px -20px rgba(23, 25, 30, 0.28);
+  }
+
+  /* Solid white card for 3D flip cards (backdrop-filter breaks inside preserve-3d) */
+  .card-solid {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 12px 32px -16px rgba(23, 25, 30, 0.22);
+  }
+
+  /* Amber highlighter stroke under a word in a heading */
+  .marker {
+    background-image: linear-gradient(transparent 62%, rgba(245, 179, 1, 0.55) 62%, rgba(245, 179, 1, 0.55) 92%, transparent 92%);
+    padding: 0 0.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* Faint blueprint grid, fading out towards the edges */
+  .site-grid {
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-    background-size: 64px 64px;
+      linear-gradient(to right, rgba(23, 25, 30, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 25, 30, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse at 60% 40%, #000 30%, transparent 78%);
+    mask-image: radial-gradient(ellipse at 60% 40%, #000 30%, transparent 78%);
   }
 
-  /* Glow Effect */
-  .glow-bg {
-    background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15), transparent 60%);
-  }
-
-  /* Workflow Line */
-  .workflow-line {
+  /* Hairline divider / connector */
+  .rule-line {
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.5), transparent);
+    background: rgba(23, 25, 30, 0.08);
   }
 
-  /* Container */
   .container-custom {
-    max-width: 1280px;
+    max-width: 1152px;
     margin-left: auto;
     margin-right: auto;
   }
@@ -99,15 +139,6 @@
     }
   }
 
-  @keyframes pulseGlow {
-    0%, 100% {
-      box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
-    }
-    50% {
-      box-shadow: 0 0 40px rgba(59, 130, 246, 0.6);
-    }
-  }
-
   .animate-fadeInUp {
     animation: fadeInUp 0.6s ease-out forwards;
   }
@@ -118,10 +149,6 @@
 
   .animate-slideInRight {
     animation: slideInRight 0.6s ease-out forwards;
-  }
-
-  .animate-pulseGlow {
-    animation: pulseGlow 2s ease-in-out infinite;
   }
 
   /* Delay utilities */
@@ -169,7 +196,7 @@
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 0.75rem;
+  border-radius: 1.5rem;
 }
 
 .flip-card-front > *,
@@ -199,4 +226,10 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-feature-settings: 'liga';
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

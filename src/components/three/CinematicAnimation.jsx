@@ -115,8 +115,8 @@ const Surface = memo(function Surface({ node }) {
   if (node.o < 0.01) return null
 
   const radius = node.kind === 'core' || node.kind === 'filter' ? 24 : 16
-  const fill   = node.kind === 'spam' ? '#5c3038' : node.kind === 'priority' ? '#263f66' : '#1e293b'
-  const accent = node.kind === 'spam' ? '#ffb4ab' : '#60a5fa'
+  const fill   = node.kind === 'spam' ? '#f1f0ec' : node.kind === 'priority' ? '#fdf3d0' : '#ffffff'
+  const accent = node.kind === 'spam' ? '#7c828d' : '#17191e'
   const isGrid = node.kind === 'grid' || node.kind === 'table'
 
   return (
@@ -127,7 +127,7 @@ const Surface = memo(function Surface({ node }) {
         rx={radius}
         fill={fill}
         stroke={accent}
-        strokeOpacity="0.55"
+        strokeOpacity="0.16"
       />
       {(node.kind === 'core' || node.kind === 'filter') && (
         <circle
@@ -135,7 +135,7 @@ const Surface = memo(function Surface({ node }) {
           cy={node.y + node.h / 2}
           r={Math.min(node.w, node.h) * 0.17}
           fill="none"
-          stroke={accent}
+          stroke="#f5b301"
           strokeWidth="4"
         />
       )}
@@ -164,7 +164,7 @@ const Surface = memo(function Surface({ node }) {
           strokeWidth="3"
         />
       ))}
-      <circle cx={node.x + 20} cy={node.y + 19} r="4" fill={accent} opacity="0.7" />
+      <circle cx={node.x + 20} cy={node.y + 19} r="4" fill={node.kind === 'spam' ? accent : '#f5b301'} opacity="0.9" />
     </g>
   )
 })
@@ -178,8 +178,8 @@ const Connector = memo(function Connector({ from, to, opacity }) {
     <path
       d={`M ${x1} ${y1} C ${x1 + curve} ${y1}, ${x2 - curve} ${y2}, ${x2} ${y2}`}
       fill="none"
-      stroke="#60a5fa"
-      strokeOpacity={opacity * 0.42}
+      stroke="#7c828d"
+      strokeOpacity={opacity * 0.5}
       strokeWidth="3"
       strokeLinecap="round"
     />
@@ -258,8 +258,8 @@ export default function CinematicAnimation() {
       <svg className="h-full w-full" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="automation-haze" cx="50%" cy="45%" r="62%">
-            <stop offset="0%"   stopColor="#3b82f6" stopOpacity="0.11" />
-            <stop offset="100%" stopColor="#111318" stopOpacity="0" />
+            <stop offset="0%"   stopColor="#f5b301" stopOpacity="0.10" />
+            <stop offset="100%" stopColor="#f6f5f2" stopOpacity="0" />
           </radialGradient>
           <filter id="automation-soften">
             <feGaussianBlur stdDeviation="18" />
@@ -273,7 +273,7 @@ export default function CinematicAnimation() {
             fill="url(#automation-haze)"
             filter="url(#automation-soften)"
           />
-          <g opacity={introOp} fill="none" stroke="#60a5fa" strokeLinecap="round">
+          <g opacity={introOp} fill="none" stroke="#7c828d" strokeLinecap="round">
             <path d="M 18 160 C 180 160, 250 190, 405 295"  strokeWidth="4" strokeOpacity="0.52" />
             <path d="M 18 540 C 190 540, 265 500, 405 390"  strokeWidth="4" strokeOpacity="0.42" />
             <rect x="34" y="116" width="220" height="92"  rx="22" strokeWidth="3" strokeOpacity="0.45" />
@@ -293,7 +293,7 @@ export default function CinematicAnimation() {
         </g>
 
         {/* Solutions outro */}
-        <g opacity={outroOp} fill="none" stroke="#60a5fa" strokeLinecap="round">
+        <g opacity={outroOp} fill="none" stroke="#7c828d" strokeLinecap="round">
           <path d="M 360 330 C 500 330, 600 330, 705 330 S 855 270, 952 270" strokeWidth="5" strokeOpacity="0.55" />
           <path d="M 705 330 C 795 330, 840 450, 952 450"                strokeWidth="4" strokeOpacity="0.38" />
           <rect x="735" y="112" width="216" height="102" rx="24"        strokeWidth="3" strokeOpacity="0.38" />
@@ -306,11 +306,14 @@ export default function CinematicAnimation() {
         className="absolute inset-0"
         style={{
           background: `linear-gradient(180deg,
-            rgba(17,19,24,${overlay}) 0%,
-            rgba(17,19,24,0.30) 50%,
-            rgba(17,19,24,${Math.min(0.55, overlay + 0.06)}) 100%)`,
+            rgba(246,245,242,${overlay}) 0%,
+            rgba(246,245,242,0.30) 50%,
+            rgba(246,245,242,${Math.min(0.55, overlay + 0.06)}) 100%)`,
         }}
       />
+
+      {/* Extra paper wash on phones, where the animation sits right behind the headline */}
+      <div className="absolute inset-0 bg-paper/50 md:hidden" />
 
       <style>{`
         @keyframes automationHeroFloat {

@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useEffect, useRef, memo } from 'react'
 import Card from '../ui/Card'
 import Icon from '../ui/Icon'
+import Eyebrow from '../ui/Eyebrow'
+import SectionHead from '../ui/SectionHead'
 import { automations } from '../../config/automations'
 import { useService } from '../../context/ServiceContext'
 
@@ -8,41 +10,38 @@ import { useService } from '../../context/ServiceContext'
 
 const ServiceCard = memo(function ServiceCard({ item }) {
   return (
-    <Card className="w-full p-6 sm:p-8 md:p-10 lg:p-12 transition-all duration-300">
+    <Card hover={false} className="glass-strong w-full p-6 sm:p-8 md:p-10 lg:p-12">
       <div className="flex flex-col gap-5 md:gap-6">
         {/* Top row: icon + title */}
         <div className="flex items-start gap-4 md:gap-6">
           <div
-            className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-surface border border-white/10 flex items-center justify-center flex-shrink-0"
-            style={{ boxShadow: '0 0 30px rgba(59,130,246,0.18)' }}
+            className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-amber/90 flex items-center justify-center flex-shrink-0"
           >
-            <Icon name={item.icon} size={32} color="#3B82F6" />
+            <Icon name={item.icon} size={30} color="#17191e" />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-headline text-headline-md md:text-headline-lg text-on-surface leading-tight">
+            <h3 className="text-2xl md:text-[2rem] font-semibold leading-tight tracking-tight text-ink">
               {item.title}
             </h3>
           </div>
         </div>
 
         {/* Simple explanation */}
-        <p className="font-body text-body-md md:text-body-lg text-on-surface-variant leading-relaxed">
+        <p className="text-[15px] md:text-lg leading-relaxed text-ink-2">
           {item.explanation}
         </p>
 
         {/* What we provide */}
         <div>
-          <p className="font-label-sm text-label-sm text-accent-blue uppercase tracking-widest mb-3">
-            What we provide
-          </p>
+          <Eyebrow className="mb-4">What we provide</Eyebrow>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {item.benefits.map((benefit) => (
               <li
                 key={benefit}
-                className="flex items-start gap-3 font-body text-body-md text-on-surface-variant"
+                className="flex items-start gap-3 text-[15px] text-ink-2"
               >
                 <span
-                  className="mt-2 w-1.5 h-1.5 rounded-full bg-accent-blue flex-shrink-0"
+                  className="mt-2 w-1.5 h-1.5 rounded-full bg-amber flex-shrink-0"
                   aria-hidden="true"
                 />
                 <span>{benefit}</span>
@@ -52,11 +51,11 @@ const ServiceCard = memo(function ServiceCard({ item }) {
         </div>
 
         {/* Technology tags */}
-        <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
+        <div className="flex flex-wrap gap-2 pt-5 border-t border-black/[0.06]">
           {item.tags.map((tag) => (
             <span
               key={tag}
-              className="px-3 py-1 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant border border-white/5"
+              className="rounded-full border border-black/[0.08] bg-white/60 px-3 py-1 text-sm text-ink"
             >
               {tag}
             </span>
@@ -78,14 +77,13 @@ const ChevronButton = memo(function ChevronButton({ direction, onClick }) {
       className={`
         group relative flex-shrink-0
         w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14
-        rounded-full glass-panel
+        rounded-full glass-strong
         flex items-center justify-center
-        text-on-surface shadow-xl shadow-black/40
+        text-ink
         cursor-pointer
         transition-all duration-200 ease-out
-        hover:border-accent-blue hover:bg-white/10 hover:shadow-accent-blue/20 hover:scale-110
+        hover:-translate-y-0.5 hover:bg-white
         active:scale-95
-        focus:outline-none focus:ring-2 focus:ring-accent-blue/50
       `}
     >
       <Icon
@@ -104,10 +102,10 @@ const Counter = memo(function Counter({ index, total, onSelect }) {
   return (
     <div className="flex flex-col items-center gap-3 select-none" aria-live="polite">
       {/* Number Display */}
-      <div className="font-label-sm text-label-sm tracking-widest">
-        <span className="text-accent-blue font-semibold">{formatted(index + 1)}</span>
-        <span className="text-on-surface-variant/50 mx-2">/</span>
-        <span className="text-on-surface-variant">{formatted(total)}</span>
+      <div className="font-mono text-sm tracking-wider">
+        <span className="text-ink font-medium">{formatted(index + 1)}</span>
+        <span className="text-ink-3 mx-2">/</span>
+        <span className="text-ink-3">{formatted(total)}</span>
       </div>
 
       {/* Pagination Dots */}
@@ -120,8 +118,8 @@ const Counter = memo(function Counter({ index, total, onSelect }) {
             aria-label={`Go to slide ${i + 1}`}
             className={`h-1.5 rounded-full transition-all duration-300 ${
               i === index
-                ? 'w-6 bg-accent-blue shadow-[0_0_10px_rgba(59,130,246,0.5)]'
-                : 'w-1.5 bg-white/20 hover:bg-white/40'
+                ? 'w-6 bg-ink'
+                : 'w-1.5 bg-black/15 hover:bg-black/30'
             }`}
           />
         ))}
@@ -204,18 +202,14 @@ const AutomateSection = () => {
   const active = automations[activeIndex]
 
   return (
-    <section className="pt-6 pb-16 md:pt-10 md:pb-20 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+    <section className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
       {/* Header */}
-      <div className="text-center mb-6 md:mb-8">
-        <span className="inline-block font-label-sm text-label-sm text-accent-blue uppercase tracking-widest mb-2 md:mb-3">
-          What We Automate
-        </span>
-        <h2 className="font-headline text-headline-lg md:text-headline-xl text-on-surface mb-3 md:mb-4">
-          Every Manual Process Is a Candidate for Automation
-        </h2>
-        <p className="font-body text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-          We work across your entire stack — from CRM to finance to marketing ops. If a human does it twice, we automate it once.
-        </p>
+      <div className="mb-10 md:mb-14">
+        <SectionHead
+          eyebrow="What we automate"
+          title={<>Every manual process is a <span className="marker">candidate for automation.</span></>}
+          intro="We work across your entire stack — from CRM to finance to marketing ops. If a human does it twice, we automate it once."
+        />
       </div>
 
       {/* Carousel Container — arrows centered at the middle on the sides */}
@@ -230,7 +224,7 @@ const AutomateSection = () => {
         </div>
 
         {/* Card Stage */}
-        <div className="relative w-full overflow-hidden rounded-xl">
+        <div className="relative w-full overflow-hidden rounded-3xl">
           <div
             key={`${activeIndex}-${animKey}`}
             className={`w-full ${
