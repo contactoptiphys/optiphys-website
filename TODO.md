@@ -22,16 +22,20 @@
 - [x] CLAUDE.md documentation updated
 - [x] **Removed deprecated dependencies from package.json** (Three.js, R3F, Drei, GSAP)
 - [x] **Deleted legacy Three.js files** (`ecosystem/` directory, dead 3D props in `automations.js`)
-- [x] **Deleted legacy `ContactSection.jsx`** (replaced by full-page `ContactPage.jsx`)
-- [x] **Build verified** (no errors, ~183 kB main + 7.4 kB animation chunk)
+- [x] **Build verified** 2026-12-04 (no errors, ~191 kB main / 60 kB gzip + 7.4 kB animation chunk)
 - [x] **Mobile responsiveness verified** (animation uses `overflow-hidden`, `pointer-events-none`, `aria-hidden`; `prefers-reduced-motion` honored)
 - [x] **Accessibility audit completed** (added skip-to-content link, `main` landmark, ARIA roles, keyboard focus states)
 - [x] **SEO meta tags added** (Open Graph + Twitter Card + theme-color + robots)
-- [x] Contact form validation and simulated async delay (reverted to pre-Supabase state)
+- [x] **Contact form submits to Google Sheets** via Google Apps Script (`VITE_GOOGLE_APPS_SCRIPT_URL`), with formula-injection guard
+- [x] **Floating WhatsApp click-to-chat button** (`WhatsAppButton.jsx`, number/message in `constants.js`)
+- [x] **Real phone number** on Contact page (+91 78423 63232)
+- [x] **Cloudflare deploy config** (`wrangler.jsonc`, serves `dist/` with SPA fallback)
 
 ## 📋 Maintenance
 
 - [ ] Replace `/og-image.png` placeholder with real 1200×630 Open Graph image before deploying
+- [ ] Delete unused legacy `src/components/sections/ContactSection.jsx` (not imported anywhere)
+- [ ] Make sure `VITE_GOOGLE_APPS_SCRIPT_URL` is set in the Cloudflare build environment (the form silently "succeeds" if the script is misconfigured, because `no-cors` responses are opaque)
 - [ ] Run periodic `npm audit` to check for dependency vulnerabilities
 
 ## 🚀 Future Enhancements (Lower Priority)
@@ -39,11 +43,10 @@
 - [ ] Add testimonial section
 - [ ] Add pricing / plans section
 - [ ] Add case study / portfolio section
-- [ ] Email notification on new contact (Postgres → Resend/SendGrid)
-- [ ] Admin dashboard to view/export submitted leads
+- [ ] Email notification on new contact (e.g. `MailApp` inside the Apps Script)
+- [ ] Admin dashboard to view/export submitted leads (currently viewable in the Google Sheet)
 - [ ] Dark/light mode toggle
 - [ ] Add unit tests for hooks (`useScrollProgress`, `useSmoothScroll`)
 - [ ] Add lighthouse CI to track performance scores
 - [ ] Add structured data (JSON-LD) for Business / Organization
 - [ ] Add sitemap.xml and robots.txt
-- [ ] Add real phone number (currently "Coming Soon")

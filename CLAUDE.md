@@ -12,6 +12,9 @@
 - **Node**: ESM (`"type": "module"` in package.json)
 - **Port**: Dev server runs on port 3000
 - **Background**: Cinematic scroll-driven SVG animation system (no Three.js)
+- **Dependencies**: `react`, `react-dom`, `react-icons` (WhatsApp icon only); icons elsewhere use Material Symbols via CDN
+- **Hosting**: Cloudflare (Workers static assets) — `wrangler.jsonc` serves `./dist` with SPA fallback
+- **Scope**: This repo is the **marketing website only**. `OPTIPHYS_SOFTWARE_REQUIREMENTS.md` and `OptiPhys_SaaS_SDD.docx` describe a separate, planned SaaS platform (customer portal + admin console) that is not implemented here
 
 ---
 
@@ -30,23 +33,25 @@ website/
 │   │   │   ├── AutomateSection.jsx   # Premium single-service carousel with smooth transitions
 │   │   │   ├── HowItWorksSection.jsx # 3-step process with connectors
 │   │   │   ├── SolutionsSection.jsx  # 4 solution cards with metrics
-│   │   │   ├── ContactSection.jsx    # Validated form, success state
-│   │   │   └── ContactPage.jsx       # Full-page contact form (SPA route)
+│   │   │   ├── ContactSection.jsx    # LEGACY — unused, not imported anywhere (safe to delete)
+│   │   │   └── ContactPage.jsx       # Full-page contact form (SPA route) → Google Sheets
 │   │   ├── three/
 │   │   │   └── CinematicAnimation.jsx  # Scroll-driven cinematic SVG animation
 │   │   ├── ui/
 │   │   │   ├── Button.jsx       # primary / secondary / ghost + sizes sm/md/lg
 │   │   │   ├── Card.jsx         # Glass-panel wrapper with hover border
 │   │   │   ├── Icon.jsx         # Material Symbols Outlined wrapper
-│   │   │   └── Logo.jsx         # OptiPhys image logo + wordmark
+│   │   │   ├── Logo.jsx         # OptiPhys image logo + wordmark
+│   │   │   └── WhatsAppButton.jsx  # Floating wa.me click-to-chat button
 │   │   └── effects/
 │   │       └── BackgroundEffects.jsx  # Radial glows (CSS)
 │   ├── context/
 │   │   └── ServiceContext.jsx   # Carousel activeIndex + navigation (goToNext/goToPrev)
 │   ├── config/
-│   │   ├── constants.js         # Design tokens (colors, fonts, spacing)
+│   │   ├── constants.js         # Design tokens + WhatsApp number/pre-filled message
 │   │   ├── automations.js       # 7 automation categories + 3-step process
-│   │   └── footer.js            # Nav links, legal, social
+│   │   ├── solutions.js         # 4 industry solution cards + metrics
+│   │   └── footer.js            # Nav links, legal
 │   ├── hooks/
 │   │   ├── useSmoothScroll.js   # scrollToId() utility
 │   │   ├── useScrollReveal.js   # IntersectionObserver hook
@@ -59,8 +64,15 @@ website/
 ├── tailwind.config.js           # Custom colors, fonts, spacing
 ├── postcss.config.js
 ├── vite.config.js
+├── public/                      # favicon.svg, optiphys-mark.png, optiphys-logo.png, logo.jpg
 ├── index.html                   # HTML template with SEO meta tags + Google Fonts CDN
-└── package.json
+├── wrangler.jsonc               # Cloudflare deploy config (serves dist/, SPA fallback)
+├── .env.example                 # VITE_GOOGLE_APPS_SCRIPT_URL template (copy to .env)
+├── package.json
+├── OPTIPHYS_SOFTWARE_REQUIREMENTS.md  # Spec for the future SaaS platform (not this site)
+├── OptiPhys_SaaS_SDD.docx       # Design doc for the future SaaS platform
+├── TODO.md                      # Task list
+└── automation-background-upgrade.md, landing page.html.txt  # Historical design notes / original mockup
 ```
 
 ---
@@ -235,7 +247,18 @@ All managed in `index.html`:
 `src/components/sections/ContactPage.jsx` — Replaces the old `ContactSection` (removed from landing). Two-column layout:
 - **Left:** Company details (logo, email `contact.optiphys@gmail.com`, phone `+91 78423 63232`, location "Hyderabad, Telangana, India")
 - **Right:** Validated form with fields: name, email, phone, company, service (dropdown of all 7 services)
-- Submit: "Book a Service With Us" button → 1.5s simulated async delay → success state with "Back to Home" and "Book Another Service" actions
+- Submit: "Book a Service With Us" button → real `POST` to a **Google Apps Script** web app → success state with "Back to Home" and "Book Another Service" actions
+
+### Form submission (Google Sheets)
+- Endpoint comes from `import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL` (see `.env.example`; real value lives in `.env`, which is gitignored). Must also be set as a build-time env var wherever the site is built for Cloudflare.
+- Apps Script must be deployed as a Web App with "Execute as: Me" and "Who has access: Anyone"; use the `/exec` URL.
+- Sent as JSON `{ name, email, phone, company, service }` with `mode: 'no-cors'`. The response is opaque, so **any request that doesn't throw is treated as success** — a misconfigured script will still show the success screen.
+- **Formula-injection guard:** values starting with `=`, `+`, `-`, `@` are prefixed with `'` before sending, so the Sheet stores them as text.
+- On network error, an inline message tells the user to email `contact.optiphys@gmail.com` directly.
+
+## WhatsApp Button
+
+`src/components/ui/WhatsAppButton.jsx` — Fixed bottom-right green button (`z-[1030]`) rendered on both the landing and contact pages. Opens `https://wa.me/<whatsappNumber>?text=<whatsappMessage>` in a new tab; both values live in `src/config/constants.js`. Uses `FaWhatsapp` from `react-icons`.
 
 ### Form validation pattern
 Validate in `handleSubmit`, clear errors on `handleChange`. Error messages render inline below each field with `text-error`.
@@ -265,9 +288,13 @@ npm run build        # Production build → dist/
 npm run preview      # Preview production build
 ```
 
-**Bundle size:**
-- Main bundle: ~173 kB (55 kB gzip)
-- **CinematicAnimation chunk (lazy): ~7.65 kB (2.85 kB gzip)** — lightweight SVG animation
+**Bundle size** (measured 2026-12-04):
+- Main bundle: ~191 kB (60 kB gzip)
+- CSS: ~29 kB (6.3 kB gzip)
+- **CinematicAnimation chunk (lazy): ~7.4 kB (2.7 kB gzip)** — lightweight SVG animation
+
+### Deploy (Cloudflare)
+`wrangler.jsonc` (project name `optiphys`) serves the built `./dist` folder as static assets with `not_found_handling: "single-page-application"`. Run `npm run build` first, with `VITE_GOOGLE_APPS_SCRIPT_URL` set, since Vite inlines it at build time.
 
 ---
 
@@ -290,7 +317,7 @@ Use Material Symbols Outlined names: `<Icon name="bolt" size={24} color="#adc6ff
 - `.workflow-line` creates gradient separator lines
 
 ### Form validation
-Check `ContactSection.jsx` for the pattern — validate in `handleSubmit`, clear errors on `handleChange`.
+Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear errors on `handleChange`.
 
 ---
 
@@ -316,6 +343,10 @@ Check `ContactSection.jsx` for the pattern — validate in `handleSubmit`, clear
 | SEO meta tags (Open Graph, Twitter Cards) | ✅ Done |
 | Logo with company brand image + vertical-cut wordmark | ✅ Done |
 | Social links removed from footer | ✅ Done |
+| Contact form → Google Sheets via Apps Script | ✅ Done |
+| Floating WhatsApp click-to-chat button | ✅ Done |
+| Real phone number on Contact page (+91 78423 63232) | ✅ Done |
+| Cloudflare deploy config (`wrangler.jsonc`) | ✅ Done |
 | CLAUDE.md documentation | ✅ Done |
 
 ### Legacy files removed
@@ -324,7 +355,7 @@ Check `ContactSection.jsx` for the pattern — validate in `handleSubmit`, clear
 - ~~`src/components/three/ecosystem/`~~ — deleted
 - ~~`src/config/scene3d.js`~~ — deleted (replaced by CinematicAnimation.jsx)
 - ~~Dead 3D geometry props~~ (`geometry`, `position`, `scale`, `glow`) removed from `automations.js`
-- ~~`src/components/sections/ContactSection.jsx`~~ — deleted (replaced by full-page `ContactPage.jsx`)
+- `src/components/sections/ContactSection.jsx` — **still in the repo but unused** (replaced by full-page `ContactPage.jsx`); can be deleted
 - ~~"Book a Free Consultation" header button~~ — replaced by "Contact Us"
 - ~~"Get Started Today" hero CTA~~ — removed; "Explore Workflows" only
 
@@ -333,6 +364,5 @@ Check `ContactSection.jsx` for the pattern — validate in `handleSubmit`, clear
 - [ ] Add testimonial section
 - [ ] Add pricing / plans section
 - [ ] Add case study / portfolio section
-- [ ] Real form submission (Netlify Forms, Formspree)
+- [ ] Delete unused `ContactSection.jsx`
 - [ ] Dark/light mode toggle
-- [ ] Add contact phone number (currently "Coming Soon")
