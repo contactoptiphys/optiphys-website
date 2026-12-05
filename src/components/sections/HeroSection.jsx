@@ -14,7 +14,7 @@ const HeroSection = () => {
       className="relative mx-auto max-w-6xl px-4 md:px-6 pt-20 md:pt-28 pb-24"
     >
       {/* Text block — centred, slogan on two lines */}
-      <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+      <div className="text-halo mx-auto flex max-w-5xl flex-col items-center text-center">
         <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-ink-2">
           <span className="h-1.5 w-1.5 rounded-full bg-amber" aria-hidden="true" />
           Business automation · Hyderabad, India
@@ -27,7 +27,7 @@ const HeroSection = () => {
           </span>
         </h1>
 
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
+        <p className="text-haze mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
           Every copy-paste, follow-up and routine reply costs hours your team never gets back. We automate that work, so your people can focus on growth.
         </p>
 

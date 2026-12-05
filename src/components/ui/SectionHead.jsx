@@ -6,7 +6,7 @@ import Eyebrow from './Eyebrow'
  * Wrap a phrase of `title` in <span className="marker"> for the amber highlighter.
  */
 const SectionHead = ({ eyebrow, title, intro, as: Heading = 'h2' }) => (
-  <div className="grid gap-5 md:grid-cols-2 md:items-end">
+  <div className="text-halo grid gap-5 md:grid-cols-2 md:items-end">
     <div>
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <Heading className="mt-4 text-3xl font-semibold leading-[1.1] tracking-tight text-ink md:text-[2.75rem]">
@@ -14,7 +14,7 @@ const SectionHead = ({ eyebrow, title, intro, as: Heading = 'h2' }) => (
       </Heading>
     </div>
     {intro ? (
-      <p className="max-w-lg text-[15px] leading-relaxed text-ink-2 md:justify-self-end">{intro}</p>
+      <p className="text-haze max-w-lg text-[15px] leading-relaxed text-ink-2 md:justify-self-end">{intro}</p>
     ) : null}
   </div>
 )

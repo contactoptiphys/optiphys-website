@@ -15,14 +15,13 @@
 - [x] Smooth scroll navigation
 - [x] Mobile menu
 - [x] Scroll-reveal animations
-- [x] **Cinematic scroll-driven SVG animation system** (replaces Three.js; runs from top of page to bottom)
-- [x] **Hero float intro** (fades in at top, fades out as user scrolls into content)
+- [x] **Scroll-driven canvas lead-pipeline animation** (`ScrollPipelineCanvas`, replaced the SVG cinematic animation; rAF-driven, time-based easing)
 - [x] Logo rebranded to company image + vertical-cut wordmark
 - [x] Social links removed from footer
 - [x] CLAUDE.md documentation updated
 - [x] **Removed deprecated dependencies from package.json** (Three.js, R3F, Drei, GSAP)
 - [x] **Deleted legacy Three.js files** (`ecosystem/` directory, dead 3D props in `automations.js`)
-- [x] **Build verified** 2026-12-04 (no errors, ~191 kB main / 60 kB gzip + 7.4 kB animation chunk)
+- [x] **Build verified** 2026-12-05 (no errors, ~191 kB main / 61 kB gzip + 11.4 kB animation chunk)
 - [x] **Mobile responsiveness verified** (animation uses `overflow-hidden`, `pointer-events-none`, `aria-hidden`; `prefers-reduced-motion` honored)
 - [x] **Accessibility audit completed** (added skip-to-content link, `main` landmark, ARIA roles, keyboard focus states)
 - [x] **SEO meta tags added** (Open Graph + Twitter Card + theme-color + robots)

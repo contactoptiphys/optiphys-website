@@ -140,7 +140,7 @@ const ContactPage = ({ onBack }) => {
     <div className="min-h-screen">
       {/* Header — floating glass bar, same as the landing page */}
       <header className="sticky top-0 z-50 px-3 pt-3 md:px-6">
-        <div className="glass-strong mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 rounded-2xl pl-2 pr-3 sm:pr-4">
+        <div className="glass-bar mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 rounded-2xl pl-2 pr-3 sm:pr-4">
           <button onClick={onBack} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-ink-2 hover:bg-black/[0.04] hover:text-ink transition-colors">
             <Icon name="arrow_back" size={18} />
             Back

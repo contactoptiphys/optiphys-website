@@ -11,7 +11,7 @@
 - **Theme**: Light **Gemstech-style** theme, copied from the sister project at `Desktop/Gemstech cluade/apps/web` (its `globals.css` + `components/site/*`) — warm paper background, frosted white glass panels, ink text, black pill buttons, amber accents (highlighter marker, eyebrow rules, badges), Archivo + IBM Plex Mono
 - **Node**: ESM (`"type": "module"` in package.json)
 - **Port**: Dev server runs on port 3000
-- **Background**: Cinematic scroll-driven SVG animation system (no Three.js)
+- **Background**: Scroll-driven canvas 2D lead-pipeline animation (`ScrollPipelineCanvas`, no Three.js)
 - **Dependencies**: `react`, `react-dom`, `react-icons` (WhatsApp icon only); icons elsewhere use Material Symbols via CDN
 - **Hosting**: Cloudflare (Workers static assets) — `wrangler.jsonc` serves `./dist` with SPA fallback
 - **Scope**: This repo is the **marketing website only**. `OPTIPHYS_SOFTWARE_REQUIREMENTS.md` and `OptiPhys_SaaS_SDD.docx` describe a separate, planned SaaS platform (customer portal + admin console) that is not implemented here
@@ -36,7 +36,7 @@ website/
 │   │   │   ├── ContactSection.jsx    # LEGACY — unused, not imported anywhere (safe to delete)
 │   │   │   └── ContactPage.jsx       # Full-page contact form (SPA route) → Google Sheets
 │   │   ├── three/
-│   │   │   └── CinematicAnimation.jsx  # Scroll-driven cinematic SVG animation
+│   │   │   └── ScrollPipelineCanvas.jsx  # Scroll-driven canvas lead-pipeline animation
 │   │   ├── ui/
 │   │   │   ├── Button.jsx       # primary / secondary / ghost + sizes sm/md/lg
 │   │   │   ├── Card.jsx         # Glass-panel wrapper with hover border
@@ -60,8 +60,8 @@ website/
 │   │   ├── useScrollProgress.js # Scroll position + mouse + active section
 │   │   └── RevealSection.jsx    # Scroll-fade-in wrapper component
 │   ├── styles/
-│   │   └── index.css            # Tailwind + .glass / .glass-strong / .card-solid / .marker / .site-grid / .rule-line + animations
-│   ├── App.jsx                  # Root — lazy-loads CinematicAnimation, renders all sections
+│   │   └── index.css            # Tailwind + .glass / .glass-strong / .glass-bar / .card-solid / .text-halo / .text-haze / .marker / .site-grid / .rule-line + animations
+│   ├── App.jsx                  # Root — lazy-loads ScrollPipelineCanvas, renders all sections
 │   └── main.jsx                 # React entry
 ├── tailwind.config.js           # Custom colors, fonts, spacing
 ├── postcss.config.js
@@ -111,9 +111,13 @@ Same values as Gemstech's `globals.css`. Defined in `tailwind.config.js`, mirror
 - `gap-gutter` = 24px / `pt-stack-lg` = 32px
 
 ### Custom CSS Classes (in `index.css`)
-- `.glass` — frosted white panel (62% white + blur 18px + inset highlight + soft shadow): cards, chips, secondary buttons
-- `.glass-strong` — stronger frosted panel (82%): header bar, footer, carousel card, feature panels, forms
-- `.card-solid` — near-opaque white with no blur, for the 3D flip cards (`backdrop-filter` breaks inside `preserve-3d`). Use `<Card solid>`
+Panels are deliberately **see-through** so the scroll animation shows behind the content. The blur is only there to soften the animation's small labels so they never compete with the text on top: don't push it back up to 18px+ or the background disappears, and don't go below ~6px or canvas text shows through sharp.
+- `.glass` — 46% white + blur 7px + inset highlight + soft shadow: cards, chips, secondary buttons
+- `.glass-strong` — 58% white + blur 9px: footer, carousel card, feature panels, forms, hero diagram
+- `.glass-bar` — 66% white + blur 18px: the sticky header bars (landing + contact). Page text scrolls under these, so they keep the heavy blur
+- `.card-solid` — 76% white, no blur, for the 3D flip cards (`backdrop-filter` breaks inside `preserve-3d`). Use `<Card solid>`
+- `.text-halo` — paper-coloured text-shadow for text sitting **directly on the background** (hero text block, `SectionHead`); turned off inside buttons and glass
+- `.text-haze` — edgeless paper haze (blurred `::before` rect) behind small loose paragraphs (hero subtitle, `SectionHead` intro) so moving dots never cross the words. Use it on any new body text that isn't inside a panel
 - `.marker` — amber highlighter stroke under a phrase in a heading
 - `.site-grid` — faint 56px blueprint grid with a radial fade mask
 - `.rule-line` — 1px `rgba(23,25,30,0.08)` hairline
@@ -176,32 +180,32 @@ The favicon at `public/favicon.svg` is a static SVG snapshot for browser tab dis
 
 ---
 
-## Background System — Cinematic Scroll Animation
+## Background System — Scroll Pipeline Canvas
 
-### CinematicAnimation.jsx (Layer 1: Deepest, z-[-10])
-`src/components/three/CinematicAnimation.jsx` — A lightweight, self-contained SVG animation system driven entirely by scroll position. **No Three.js, no WebGL, no GSAP** — pure React + `requestAnimationFrame` for ~2.85 kB gzipped.
+### ScrollPipelineCanvas.jsx (Layer 1: fixed, -z-10)
+`src/components/three/ScrollPipelineCanvas.jsx` — a scroll-driven **canvas 2D** animation of the lead pipeline (no Three.js / WebGL / GSAP). Lazy-loaded in `App.jsx` on both the landing and contact pages. ~4.6 kB gzipped.
 
-**Architecture:**
-- **Scroll tracking** — Custom `requestAnimationFrame` loop computes a continuous `timeline` (0→6) based on viewport position from the top of the page to the bottom. Timeline begins from `scrollY = 0` and runs all the way to `document.documentElement.scrollHeight - window.innerHeight`.
-- **7 Scenes (SCENES array)** — Each of the 7 services gets one scene. Each scene defines 6 persistent "surfaces" (information blocks) with positions, sizes, opacities, and semantic kinds.
-- **Continuous interpolation** — Surfaces morph between scenes via linear interpolation. One connected story, not seven disconnected slides.
-- **Connectors** — Curved Bézier paths draw between key surfaces to visualize information flow.
-- **Surface kinds** — `message`, `lead`, `event`, `action`, `idea`, `content`, `document`, `core`, `filter`, `priority`, `spam`, `schedule`, `grid`, `table`, `notify` — each renders with distinct visual treatment.
-- **Intro float** — At `scrollY = 0`, `intro = 1` and the hero group animates with `automation-hero-float`. As the user scrolls, `intro` fades from 1 → 0 over the first ~55vh of scroll, transitioning from the floating hero intro into the scroll-driven scene morphing.
-- **Outro** — Near the bottom of the page, `outro` ramps from 0 → 1 as the viewport approaches the end, fading in the final lead-into-sales-system visual.
-- **Overlay** — Dynamic paper-coloured wash (`rgba(246,245,242,…)`) keeps text readable over the animation, plus an extra `bg-paper/50` wash on phones (`md:hidden`). Surfaces are white with ink lines and amber dots/rings; connectors are `#7c828d`.
-- **Accessibility** — `prefers-reduced-motion` disables all motion; `aria-hidden="true"` prevents screen readers from reading the decorative SVG.
+**Story (left → right, the camera pans with page scroll):**
+| Stage | World x | Content |
+|-------|---------|---------|
+| 01 Social media inbound leads | 240 | LinkedIn, Meta, Instagram/Facebook, WhatsApp, X cards |
+| 02 OptiPhys AI agent | 820 | Rotating rings + node matrix, "Segregated: N leads" counter |
+| 03 Automated CRM sync | 1380 | 3 tiers (High-Intent / Mid-Market / Nurture) with live progress bars |
+| 04 Profit & ROI engine | 1930 | Bar chart, running revenue total, floating `+$` tags |
 
-**Scene → Service Mapping:**
-| Scene | Service | Key Visual Metaphor |
-|-------|---------|---------------------|
-| 0 | AI Chatbots & Simple Automations | Messages → AI Core → Responses |
-| 1 | Lead Generation & CRM Automation | Leads flowing through pipeline stages → notification |
-| 2 | Business Process Automation | Single event → 3 parallel actions → team notification |
-| 3 | AI Content & Marketing Automation | Idea → AI Core → Content pieces → Schedule |
-| 4 | Data Extraction & Processing | Documents → Core extractor → Grid + Table |
-| 5 | Email SPAM Control | Email stream → Filter → Priority vs Spam |
-| 6 | WhatsApp Lead Automation | Message → Response → Lead → CRM → Notification |
+40 lead particles travel the Bézier pipes, get re-tiered at the AI agent, and add revenue when they reach the profit engine. The stage in focus is full opacity; others dim to ~0.45.
+
+**Smoothness rules (keep these if you edit it):**
+- Scroll progress is read from `window.scrollY` **inside the rAF loop**: no scroll listener, no React state, no re-renders while scrolling. All mutable state lives in a local object in the effect.
+- Camera easing is time-based: `smooth += (target - smooth) * (1 - exp(-5.3 * dt))`; particle/tag motion is multiplied by `dt * 60`, so speed is identical at 60/120/144 Hz. `dt` is clamped to 50 ms, so switching tabs doesn't cause a jump.
+- DPR is capped at 2; layout arrays (`SOCIAL_NODES`, `CRM_NODES`, `SEG0/1/2`, `MATRIX`) are computed once at module load.
+- Measured: ~0.6 ms draw per frame; full-page scroll held refresh rate (1 slow frame in 239).
+
+**Theme:** the canvas is **transparent** (`clearRect`), so `BackgroundEffects` (paper wash, blueprint grid, amber glow) shows through. Neutrals use site tokens (ink / ink-2 / ink-3 / line / paper), fonts are Archivo + IBM Plex Mono. The original design's emerald (`#059669`) and gold (`#D97706`) accents are kept for the pipeline colour-coding.
+
+**Readability:** canvas text is drawn in light greys (`TEXT_1/2/3` = `#80858e` / `#9a9ea6` / `#b0b4ba`), lighter than any page text, so it reads as decoration. Plus a paper gradient wash over the canvas (55% → 38% → 55%), an extra `bg-paper/40` on phones (`md:hidden`), and an `intro` wash drawn on the canvas (40% at `scrollY = 0`, fading out over the first 60% of a screen) so the hero headline reads first.
+
+**Accessibility:** `aria-hidden="true"`, `pointer-events-none`; `prefers-reduced-motion` freezes rings, dashes and particles and makes the camera follow scroll without easing (listens for live changes).
 
 ### BackgroundEffects.jsx (Layer 0: -z-20, below the animation)
 `src/components/effects/BackgroundEffects.jsx` — same backdrop as Gemstech's `HelmetBackground`: white → cool-grey radial wash, `.site-grid` blueprint grid, amber radial glow top-right.
@@ -213,8 +217,8 @@ The favicon at `public/favicon.svg` is a static SVG snapshot for browser tab dis
 - **Skip link** — "Skip to main content" link appears on keyboard focus (top-left, ink pill)
 - **Skip target** — `id="hero"` on the HeroSection for skip link destination
 - **Main landmark** — `<main id="main-content" role="main">` wraps all content sections
-- **`aria-hidden`** — CinematicAnimation and BackgroundEffects are hidden from screen readers
-- **`prefers-reduced-motion`** — All animations (CinematicAnimation float, Logo pulse if used) disable when the user has this preference set
+- **`aria-hidden`** — ScrollPipelineCanvas and BackgroundEffects are hidden from screen readers
+- **`prefers-reduced-motion`** — All animations (ScrollPipelineCanvas motion, carousel, Logo pulse if used) disable when the user has this preference set
 - **Keyboard navigation** — All interactive elements (nav links, buttons, form inputs) are focusable and have visible focus states
 
 ---
@@ -235,7 +239,7 @@ All managed in `index.html`:
 
 **`useScrollProgress`** (in `src/hooks/useScrollProgress.js`) — Used by `RevealSection` for fade-in animations. Returns `{ activeSection, sectionProgress, totalProgress, mouse }`.
 
-**CinematicAnimation internal tracker** — Custom `requestAnimationFrame` loop. Computes `timeline` (0→6) from `scrollY = 0` to document bottom. Also computes `intro` (1→0 over first ~55vh of scroll) for the hero float animation, and `outro` (0→1 near page bottom) for the outro fade-in. Does not use the hook to avoid listener churn.
+**ScrollPipelineCanvas internal tracker** — reads `scrollY / (scrollHeight - innerHeight)` inside its own `requestAnimationFrame` loop and eases toward it with time-based smoothing. Does not use the hook or any scroll listener, so scrolling never re-renders React.
 
 ---
 
@@ -286,7 +290,6 @@ Validate in `handleSubmit`, clear errors on `handleChange`. Error messages rende
 | Name | Usage |
 |------|-------|
 | `animate-fadeInUp` | Card entrance on scroll |
-| `automation-hero-float` | Gentle floating in cinematic hero intro |
 | `card-slide-in-from-left` / `card-slide-in-from-right` | Carousel incoming card (CSS keyframes, GPU-accelerated) |
 | `card-slide-out-left` / `card-slide-out-right` | Carousel outgoing card (CSS keyframes, GPU-accelerated) |
 | `.opacity-0 translate-y-8` → `.opacity-100 translate-y-0` | `RevealSection` wrapper |
@@ -304,10 +307,10 @@ npm run build        # Production build → dist/
 npm run preview      # Preview production build
 ```
 
-**Bundle size** (measured 2026-12-04):
-- Main bundle: ~191 kB (60 kB gzip)
-- CSS: ~25 kB (5.6 kB gzip)
-- **CinematicAnimation chunk (lazy): ~7.4 kB (2.7 kB gzip)** — lightweight SVG animation
+**Bundle size** (measured 2026-12-05):
+- Main bundle: ~191 kB (61 kB gzip)
+- CSS: ~28 kB (6.3 kB gzip)
+- **ScrollPipelineCanvas chunk (lazy): ~11.4 kB (4.6 kB gzip)**
 
 ### Deploy (Cloudflare)
 `wrangler.jsonc` (project name `optiphys`) serves the built `./dist` folder as static assets with `not_found_handling: "single-page-application"`. Run `npm run build` first, with `VITE_GOOGLE_APPS_SCRIPT_URL` set, since Vite inlines it at build time.
@@ -321,8 +324,7 @@ npm run preview      # Preview production build
 2. Add data to `src/config/` if applicable
 3. Import into `App.jsx` and wrap with `<RevealSection id="section-id">`
 4. Add `id="section-id"` to the inner section element (so scroll detection finds it)
-5. If the new section should drive the cinematic animation, add it to `CinematicAnimation.jsx` SCENES
-6. Add navigation link in `src/config/footer.js` → `navigation` array
+5. Add navigation link in `src/config/footer.js` → `navigation` array
 
 ### Adding a new icon
 Use Material Symbols Outlined names: `<Icon name="bolt" size={24} color="#17191e" />` (icons are ink; use `colors.ink` from `constants.js`)
@@ -354,7 +356,7 @@ Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear er
 | Smooth scroll navigation | ✅ Done |
 | Mobile menu | ✅ Done |
 | Scroll-reveal animations | ✅ Done |
-| **Cinematic scroll-driven SVG animation** (top → bottom of page) | ✅ Done |
+| **Scroll-driven canvas lead-pipeline animation** (`ScrollPipelineCanvas`, replaced the SVG `CinematicAnimation`) | ✅ Done |
 | Hero float intro + outro fade-in | ✅ Done |
 | Accessibility (skip link, ARIA, reduced motion) | ✅ Done |
 | SEO meta tags (Open Graph, Twitter Cards) | ✅ Done |
@@ -372,8 +374,9 @@ Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear er
 ### Legacy files removed
 - ~~Three.js / React Three Fiber / Drei~~ — removed from dependencies
 - ~~`src/components/three/Scene3D.jsx`~~ — deleted
+- ~~`src/components/three/CinematicAnimation.jsx`~~ — deleted (replaced by `ScrollPipelineCanvas.jsx`)
 - ~~`src/components/three/ecosystem/`~~ — deleted
-- ~~`src/config/scene3d.js`~~ — deleted (replaced by CinematicAnimation.jsx)
+- ~~`src/config/scene3d.js`~~ — deleted
 - ~~Dead 3D geometry props~~ (`geometry`, `position`, `scale`, `glow`) removed from `automations.js`
 - `src/components/sections/ContactSection.jsx` — **still in the repo but unused** (replaced by full-page `ContactPage.jsx`); can be deleted
 - ~~"Book a Free Consultation" header button~~ — replaced by "Contact Us"

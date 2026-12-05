@@ -12,8 +12,8 @@ import WhatsAppButton from './components/ui/WhatsAppButton'
 import RevealSection from './hooks/RevealSection.jsx'
 import { ServiceProvider } from './context/ServiceContext'
 
-const CinematicAnimation = lazy(() =>
-  import('./components/three/CinematicAnimation')
+const ScrollPipelineCanvas = lazy(() =>
+  import('./components/three/ScrollPipelineCanvas')
 )
 
 function LandingPage({ onContactUs }) {
@@ -27,9 +27,9 @@ function LandingPage({ onContactUs }) {
         Skip to main content
       </a>
 
-      {/* Layer 1: Cinematic scroll-driven animation (deepest, z-[-3]) */}
+      {/* Layer 1: Scroll-driven lead-pipeline canvas (fixed, -z-10) */}
       <Suspense fallback={null}>
-        <CinematicAnimation />
+        <ScrollPipelineCanvas />
       </Suspense>
 
       {/* Layer 2: Radial glows + grid (z-[-1]) */}
@@ -90,7 +90,7 @@ function App() {
     return (
       <>
         <Suspense fallback={null}>
-          <CinematicAnimation />
+          <ScrollPipelineCanvas />
         </Suspense>
         <BackgroundEffects />
         <ContactPage onBack={handleBackToLanding} />

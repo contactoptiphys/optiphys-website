@@ -37,7 +37,7 @@ const Header = ({ onContactUs }) => {
     <header className="sticky top-0 z-50 px-3 pt-3 md:px-6">
       <nav
         aria-label="Main"
-        className={`glass-strong relative mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 rounded-2xl pl-3 pr-2.5 sm:pl-4 md:pl-5 transition-shadow duration-300 ${
+        className={`glass-bar relative mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 rounded-2xl pl-3 pr-2.5 sm:pl-4 md:pl-5 transition-shadow duration-300 ${
           isScrolled ? 'shadow-[0_18px_40px_-20px_rgba(23,25,30,0.35)]' : ''
         }`}
       >
