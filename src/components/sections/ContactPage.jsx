@@ -1,138 +1,129 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Button from '../ui/Button'
 import Icon from '../ui/Icon'
 import Logo from '../ui/Logo'
 import Eyebrow from '../ui/Eyebrow'
 import { automations } from '../../config/automations'
+import {
+  contactEmail, contactPhone, contactPhoneHref,
+  contactLimits, emptyContact, validateContact,
+} from '../../config/contact'
 
-const INPUT_CLASSES =
-  'w-full h-11 rounded-xl border border-black/[0.1] bg-white/80 px-4 text-[15px] text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none transition-colors duration-200'
-
+const INPUT_CLASSES = 'w-full h-11 rounded-xl border border-black/[0.1] bg-white/80 px-4 text-[15px] text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none'
 const LABEL_CLASSES = 'block text-sm font-medium text-ink mb-1.5'
 
-const ERROR_CLASSES = 'text-danger text-xs mt-1.5 flex items-center gap-1'
+const fields = [
+  { name: 'name', label: 'Full Name', type: 'text', placeholder: 'Jane Smith', autoComplete: 'name', required: true },
+  { name: 'email', label: 'Email Address', type: 'email', placeholder: 'jane@company.com', autoComplete: 'email', required: true },
+  { name: 'phone', label: 'Phone Number', type: 'tel', placeholder: '+91 98765 43210', autoComplete: 'tel' },
+  { name: 'company', label: 'Company Name', type: 'text', placeholder: 'Acme Corp', autoComplete: 'organization' },
+]
 
-const ContactPage = ({ onBack }) => {
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    company: '',
-    service: '',
-  })
+function FieldError({ name, error }) {
+  if (!error) return null
+  return (
+    <p id={`${name}-error`} className="mt-1.5 flex items-center gap-1 text-xs text-danger">
+      <Icon name="error" size={14} />
+      {error}
+    </p>
+  )
+}
+
+const ContactPage = () => {
+  const [formState, setFormState] = useState(emptyContact)
   const [errors, setErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [submitError, setSubmitError] = useState(null)
+  const [submitError, setSubmitError] = useState('')
+  const formRef = useRef(null)
+  const confirmationRef = useRef(null)
+  const focusFormOnReset = useRef(false)
 
-  const validate = () => {
-    const newErrors = {}
-    if (!formState.name.trim()) {
-      newErrors.name = 'Name is required'
+  useEffect(() => {
+    if (submitted) confirmationRef.current?.focus()
+    if (!submitted && focusFormOnReset.current) {
+      focusFormOnReset.current = false
+      formRef.current?.elements.namedItem('name')?.focus()
     }
-    if (!formState.email.trim()) {
-      newErrors.email = 'Email is required'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formState.email)) {
-      newErrors.email = 'Enter a valid email address'
-    }
-    if (formState.phone.trim() && !/^[+()\d\s-]{3,30}$/.test(formState.phone.trim())) {
-      newErrors.phone = 'Enter a valid phone number'
-    }
-    if (!formState.service) {
-      newErrors.service = 'Please select a service'
-    }
-    return newErrors
+  }, [submitted])
+
+  const handleChange = ({ target: { name, value } }) => {
+    setFormState((previous) => ({ ...previous, [name]: value }))
+    if (errors[name]) setErrors((previous) => ({ ...previous, [name]: undefined }))
+    if (submitError) setSubmitError('')
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormState((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: undefined }))
-    }
-    if (submitError) {
-      setSubmitError(null)
-    }
+  const showErrors = (fieldErrors) => {
+    setErrors(fieldErrors)
+    formRef.current?.elements.namedItem(Object.keys(fieldErrors)[0])?.focus()
   }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    const validationErrors = validate()
-    if (Object.keys(validationErrors).length > 0) {
-      setErrors(validationErrors)
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (isSubmitting) return
+
+    const { data, errors: fieldErrors } = validateContact(formState)
+    if (Object.keys(fieldErrors).length) {
+      showErrors(fieldErrors)
       return
     }
 
     setIsSubmitting(true)
-    setSubmitError(null)
-
+    setSubmitError('')
     try {
-      // Neutralize values that Google Sheets would otherwise interpret as formulas
-      // (=, +, -, @) by prefixing a single apostrophe. The Sheet will display the
-      // apostrophe as the user-typed character (e.g. "=SUM" stays as "=SUM").
-      const safe = (val) => {
-        const str = String(val ?? '').trim()
-        if (!str) return ''
-        return /^[=+\-@]/.test(str) ? `'${str}` : str
-      }
-
-      const formData = {
-        name: safe(formState.name),
-        email: safe(formState.email),
-        phone: safe(formState.phone),
-        company: safe(formState.company),
-        service: formState.service
-      }
-
-      await fetch(import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL, {
+      const response = await fetch('/api/contact', {
         method: 'POST',
-        mode: 'no-cors',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(18000),
       })
-
-      // Note: With mode: 'no-cors', the response is opaque.
-      // Google Apps Script returns a 302 redirect on success — we treat
-      // no network error as success, matching the standard Apps Script pattern.
-      setIsSubmitting(false)
+      const result = await response.json().catch(() => null)
+      if (!response.ok || result?.ok !== true) {
+        if (response.status === 400 && result?.errors) {
+          setErrors(result.errors)
+        }
+        setSubmitError(result?.error || 'We could not confirm receipt of your request.')
+        return
+      }
       setSubmitted(true)
     } catch {
+      setSubmitError('We could not confirm receipt of your request.')
+    } finally {
       setIsSubmitting(false)
-      setSubmitError('Failed to submit. Please try again or email us directly at contact.optiphys@gmail.com')
     }
   }
 
   if (submitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 md:px-6">
+      <main id="main-content" tabIndex={-1} className="min-h-screen flex items-center justify-center px-4 md:px-6">
         <div className="glass-strong max-w-2xl mx-auto text-center rounded-3xl p-10 md:p-14">
           <div className="w-20 h-20 rounded-full bg-amber/90 flex items-center justify-center mx-auto mb-6">
             <Icon name="check_circle" size={40} color="#17191e" />
           </div>
-          <h2 className="text-3xl md:text-[2.5rem] font-semibold leading-[1.1] tracking-tight text-ink mb-4">
-            Service booked <span className="marker">successfully!</span>
-          </h2>
+          <h1 ref={confirmationRef} tabIndex={-1} className="text-3xl md:text-[2.5rem] font-semibold leading-[1.1] tracking-tight text-ink mb-4">
+            Inquiry <span className="marker">received.</span>
+          </h1>
           <p className="text-lg leading-relaxed text-ink-2 mb-8">
-            Thank you for choosing OptiPhys. We'll reach out within one business day to discuss your automation needs.
+            Thanks for contacting OptiPhys. We’ll follow up about your automation needs.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button variant="secondary" onClick={onBack}>
+            <Button href="/" variant="secondary">
               Back to Home
             </Button>
             <Button
               variant="primary"
               onClick={() => {
+                focusFormOnReset.current = true
                 setSubmitted(false)
-                setFormState({ name: '', email: '', phone: '', company: '', service: '' })
+                setFormState(emptyContact)
+                setErrors({})
               }}
             >
-              Book Another Service
+              Send Another Inquiry
             </Button>
           </div>
         </div>
-      </div>
+      </main>
     )
   }
 
@@ -141,17 +132,17 @@ const ContactPage = ({ onBack }) => {
       {/* Header — floating glass bar, same as the landing page */}
       <header className="sticky top-0 z-50 px-3 pt-3 md:px-6">
         <div className="glass-bar mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 rounded-2xl pl-2 pr-3 sm:pr-4">
-          <button onClick={onBack} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-ink-2 hover:bg-black/[0.04] hover:text-ink transition-colors">
+          <a href="/" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm text-ink-2 hover:bg-black/[0.04] hover:text-ink transition-colors">
             <Icon name="arrow_back" size={18} />
             Back
-          </button>
+          </a>
           <Logo size={48} />
           <div className="w-20" /> {/* Spacer for centering */}
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-20">
+      <main id="main-content" tabIndex={-1} className="max-w-6xl mx-auto px-4 md:px-6 py-12 md:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Left Side - Company Info */}
           <div className="flex flex-col justify-center">
@@ -173,10 +164,10 @@ const ContactPage = ({ onBack }) => {
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3 mb-1">Email Us</p>
                     <a
-                      href="mailto:contact.optiphys@gmail.com"
+                      href={`mailto:${contactEmail}`}
                       className="text-[15px] text-ink hover:underline"
                     >
-                      contact.optiphys@gmail.com
+                      {contactEmail}
                     </a>
                   </div>
                 </div>
@@ -188,7 +179,7 @@ const ContactPage = ({ onBack }) => {
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3 mb-1">Call Us</p>
-                    <a href="tel:+917842363232" className="font-mono text-[15px] text-ink hover:underline">+91 78423 63232</a>
+                    <a href={contactPhoneHref} className="font-mono text-[15px] text-ink hover:underline">{contactPhone}</a>
                   </div>
                 </div>
 
@@ -221,155 +212,64 @@ const ContactPage = ({ onBack }) => {
           <div>
             <div className="glass-strong p-8 md:p-10 rounded-3xl">
               <h2 className="text-2xl font-semibold tracking-tight text-ink mb-6">
-                Book a Service With Us
+                Tell Us What You Need
               </h2>
 
-              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                {/* Name */}
-                <div>
-                  <label htmlFor="name" className={LABEL_CLASSES}>
-                    Full Name <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    placeholder="Jane Smith"
-                    maxLength={100}
-                    value={formState.name}
-                    onChange={handleChange}
-                    className={INPUT_CLASSES}
-                    aria-describedby={errors.name ? 'name-error' : undefined}
-                  />
-                  {errors.name && (
-                    <p id="name-error" className={ERROR_CLASSES}>
-                      <Icon name="error" size={14} color="#b42318" />
-                      {errors.name}
-                    </p>
-                  )}
-                </div>
-
-                {/* Email */}
-                <div>
-                  <label htmlFor="email" className={LABEL_CLASSES}>
-                    Email Address <span className="text-danger">*</span>
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="jane@company.com"
-                    maxLength={254}
-                    value={formState.email}
-                    onChange={handleChange}
-                    className={INPUT_CLASSES}
-                    aria-describedby={errors.email ? 'email-error' : undefined}
-                  />
-                  {errors.email && (
-                    <p id="email-error" className={ERROR_CLASSES}>
-                      <Icon name="error" size={14} color="#b42318" />
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-
-                {/* Phone */}
-                <div>
-                  <label htmlFor="phone" className={LABEL_CLASSES}>
-                    Phone Number
-                  </label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    placeholder="+91 98765 43210"
-                    maxLength={30}
-                    value={formState.phone}
-                    onChange={handleChange}
-                    className={INPUT_CLASSES}
-                  />
-                </div>
-
-                {/* Company */}
-                <div>
-                  <label htmlFor="company" className={LABEL_CLASSES}>
-                    Company Name
-                  </label>
-                  <input
-                    id="company"
-                    name="company"
-                    type="text"
-                    placeholder="Acme Corp"
-                    maxLength={150}
-                    value={formState.company}
-                    onChange={handleChange}
-                    className={INPUT_CLASSES}
-                  />
-                </div>
-
-                {/* Service Selection */}
-                <div>
-                  <label htmlFor="service" className={LABEL_CLASSES}>
-                    Service Interested In <span className="text-danger">*</span>
-                  </label>
-                  <select
-                    id="service"
-                    name="service"
-                    value={formState.service}
-                    onChange={handleChange}
-                    className={`${INPUT_CLASSES} cursor-pointer appearance-none pr-10`}
-                    style={{
-                      backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%237c828d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")`,
-                      backgroundRepeat: 'no-repeat',
-                      backgroundPosition: 'right 12px center',
-                      backgroundSize: '20px',
-                    }}
-                    aria-describedby={errors.service ? 'service-error' : undefined}
-                  >
-                    <option value="" disabled>
-                      Select a service...
-                    </option>
-                    {automations.map((service) => (
-                      <option key={service.id} value={service.id}>
-                        {service.title}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.service && (
-                    <p id="service-error" className={ERROR_CLASSES}>
-                      <Icon name="error" size={14} color="#b42318" />
-                      {errors.service}
-                    </p>
-                  )}
-                </div>
-
-                {/* Submit Error */}
-                {submitError && (
-                  <div className="flex items-start gap-2 p-3 rounded-xl bg-danger-soft border border-danger/20">
-                    <Icon name="error" size={18} color="#b42318" className="flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-danger">{submitError}</p>
+              <form ref={formRef} method="post" onSubmit={handleSubmit} noValidate>
+                <fieldset className="space-y-5" disabled={isSubmitting}>
+                  {fields.map(({ name, label, required, ...inputProps }) => (
+                    <div key={name}>
+                      <label htmlFor={name} className={LABEL_CLASSES}>
+                        {label}{required && <span className="text-danger"> *</span>}
+                      </label>
+                      <input
+                        {...inputProps}
+                        id={name}
+                        name={name}
+                        required={required}
+                        maxLength={contactLimits[name]}
+                        value={formState[name]}
+                        onChange={handleChange}
+                        className={INPUT_CLASSES}
+                        aria-invalid={Boolean(errors[name])}
+                        aria-describedby={errors[name] ? `${name}-error` : undefined}
+                      />
+                      <FieldError name={name} error={errors[name]} />
+                    </div>
+                  ))}
+                  <div>
+                    <label htmlFor="service" className={LABEL_CLASSES}>
+                      Service Interested In <span className="text-danger">*</span>
+                    </label>
+                    <select
+                      id="service"
+                      name="service"
+                      required
+                      value={formState.service}
+                      onChange={handleChange}
+                      className={INPUT_CLASSES}
+                      aria-invalid={Boolean(errors.service)}
+                      aria-describedby={errors.service ? 'service-error' : undefined}
+                    >
+                      <option value="" disabled>Select a service...</option>
+                      {automations.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+                    </select>
+                    <FieldError name="service" error={errors.service} />
                   </div>
-                )}
-
-                {/* Submit Button */}
-                <div className="pt-4">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="w-full"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? (
-                      <span className="flex items-center justify-center gap-2">
-                        <span className="material-symbols-outlined animate-spin text-lg">progress_activity</span>
-                        Booking...
-                      </span>
-                    ) : (
-                      'Book a Service With Us'
-                    )}
+                  <p className="text-sm text-ink-2">
+                    We use these details to respond to your inquiry.{' '}
+                    <a href="/privacy" className="underline">Privacy Policy</a>
+                  </p>
+                  {submitError && (
+                    <p role="alert" className="rounded-xl border border-danger/20 bg-danger-soft p-3 text-sm text-danger">
+                      {submitError}{' '}
+                      <a href={`mailto:${contactEmail}`} className="underline">Email us directly</a>.
+                    </p>
+                  )}
+                  <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+                    {isSubmitting ? 'Sending…' : 'Send inquiry'}
                   </Button>
-                </div>
+                </fieldset>
               </form>
             </div>
           </div>

@@ -3,9 +3,8 @@ import Button from '../ui/Button'
 import Icon from '../ui/Icon'
 import Logo from '../ui/Logo'
 import { navLinks } from '../../config/footer'
-import { scrollToId } from '../../hooks/useSmoothScroll'
 
-const Header = ({ onContactUs }) => {
+const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
 
@@ -16,22 +15,7 @@ const Header = ({ onContactUs }) => {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const handleNavClick = (e, id) => {
-    e.preventDefault()
-    setMobileMenuOpen(false)
-    scrollToId(id, 80)
-  }
-
-  const handleLogoClick = (e) => {
-    e.preventDefault()
-    setMobileMenuOpen(false)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  const handleContactClick = () => {
-    setMobileMenuOpen(false)
-    if (onContactUs) onContactUs()
-  }
+  const closeMenu = () => setMobileMenuOpen(false)
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 md:px-6">
@@ -43,8 +27,8 @@ const Header = ({ onContactUs }) => {
       >
         {/* Logo */}
         <a
-          href="#"
-          onClick={handleLogoClick}
+          href="#top"
+          onClick={closeMenu}
           aria-label="OptiPhys — back to top"
           className="flex items-center flex-shrink-0"
         >
@@ -57,7 +41,6 @@ const Header = ({ onContactUs }) => {
             <a
               key={link.href}
               href={link.href}
-              onClick={(e) => handleNavClick(e, link.id)}
               className="rounded-full px-3 py-2 transition-colors hover:bg-black/[0.04] hover:text-ink"
             >
               {link.label}
@@ -66,7 +49,7 @@ const Header = ({ onContactUs }) => {
         </div>
 
         <div className="flex items-center gap-1">
-          <Button variant="primary" size="sm" onClick={handleContactClick} className="max-sm:hidden">
+          <Button href="/contact" variant="primary" size="sm" className="max-sm:hidden">
             Contact Us
           </Button>
 
@@ -88,14 +71,14 @@ const Header = ({ onContactUs }) => {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={(e) => handleNavClick(e, link.id)}
+                onClick={closeMenu}
                 className="block rounded-xl px-3 py-2.5 text-sm text-ink hover:bg-black/[0.04]"
               >
                 {link.label}
               </a>
             ))}
             <div className="mt-1 border-t border-black/[0.06] pt-2">
-              <Button variant="primary" size="md" className="w-full" onClick={handleContactClick}>
+              <Button href="/contact" variant="primary" size="md" className="w-full">
                 Contact Us
               </Button>
             </div>

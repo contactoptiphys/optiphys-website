@@ -5,11 +5,12 @@ const Icon = ({
   size = 24,
   className = '',
   color,
-  stroke = 1.5,
+  style,
   ...props
 }) => {
   return (
     <span
+      aria-hidden="true"
       className={`material-symbols-outlined inline-flex items-center justify-center ${className}`}
       style={{
         fontSize: `${size}px`,
@@ -17,7 +18,7 @@ const Icon = ({
         height: `${size}px`,
         color: color || 'currentColor',
         fontVariationSettings: `'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24`,
-        ...props.style,
+        ...style,
       }}
       {...props}
     >

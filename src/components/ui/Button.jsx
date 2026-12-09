@@ -12,6 +12,7 @@ const Button = ({
   variant = 'primary',
   size = 'md',
   className = '',
+  href,
   onClick,
   type = 'button',
   disabled = false,
@@ -33,10 +34,16 @@ const Button = ({
     lg: 'h-12 px-6 text-[15px]',
   }
 
+  const classes = `${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`
+
+  if (href) {
+    return <a href={href} className={classes} onClick={onClick} {...props}>{children}</a>
+  }
+
   return (
     <button
       type={type}
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={classes}
       onClick={onClick}
       disabled={disabled}
       {...props}

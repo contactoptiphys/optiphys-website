@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 88px;
   }
 
   body {
@@ -227,14 +228,12 @@
 /* Flip Card */
 .flip-card {
   perspective: 1200px;
-  height: 360px;
   width: 100%;
 }
 
 .flip-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  display: grid;
+  min-height: 360px;
   transform-style: preserve-3d;
   transition: transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
 }
@@ -245,11 +244,7 @@
 
 .flip-card-front,
 .flip-card-back {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  grid-area: 1 / 1;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   border-radius: 1.5rem;
@@ -287,5 +282,9 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .flip-card-inner {
+    transition: none;
   }
 }

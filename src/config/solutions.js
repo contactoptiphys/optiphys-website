@@ -5,40 +5,24 @@ export const solutions = [
     icon: 'cloud',
     title: 'For SaaS Companies',
     description: 'Onboarding flows, churn prediction, billing automation, and customer health scoring that runs itself.',
-    metrics: [
-      { value: '42%', label: 'Avg. churn reduction' },
-      { value: '6.2x', label: 'Faster onboarding' },
-    ],
   },
   {
     id: 'ecommerce',
     icon: 'shopping_cart',
     title: 'For E-commerce',
     description: 'Order routing, inventory sync, abandoned-cart recovery, and returns management — all wired into your stack.',
-    metrics: [
-      { value: '28%', label: 'Revenue recovered' },
-      { value: '4 hrs', label: 'Saved daily' },
-    ],
   },
   {
     id: 'services',
     icon: 'handshake',
     title: 'For Agencies & Services',
     description: 'Client onboarding, project status updates, invoicing, and reporting on autopilot. Focus on delivery.',
-    metrics: [
-      { value: '3.5x', label: 'Throughput' },
-      { value: '92%', label: 'Client retention' },
-    ],
   },
   {
     id: 'enterprise',
     icon: 'corporate_fare',
     title: 'For Enterprise',
-    description: 'Cross-department orchestration, SOC2-grade security, audit trails, and SLAs that hold up under scale.',
-    metrics: [
-      { value: '99.99%', label: 'Uptime SLA' },
-      { value: 'SOC2', label: 'Type II certified' },
-    ],
+    description: 'Connect workflows across departments and build in reporting and audit trails.',
   },
 ]
 

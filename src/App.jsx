@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react'
+import React, { lazy, Suspense, useEffect } from 'react'
 import Header from './components/layout/Header'
 import Footer from './components/layout/Footer'
 import HeroSection from './components/sections/HeroSection'
@@ -10,36 +10,19 @@ import ContactPage from './components/sections/ContactPage'
 import BackgroundEffects from './components/effects/BackgroundEffects'
 import WhatsAppButton from './components/ui/WhatsAppButton'
 import RevealSection from './hooks/RevealSection.jsx'
-import { ServiceProvider } from './context/ServiceContext'
+import PrivacyPage from './components/sections/PrivacyPage'
 
 const ScrollPipelineCanvas = lazy(() =>
   import('./components/three/ScrollPipelineCanvas')
 )
 
-function LandingPage({ onContactUs }) {
+function LandingPage() {
   return (
     <>
-      {/* Skip link */}
-      <a
-        href="#hero"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-ink focus:text-white focus:rounded-full focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber"
-      >
-        Skip to main content
-      </a>
-
-      {/* Layer 1: Scroll-driven lead-pipeline canvas (fixed, -z-10) */}
-      <Suspense fallback={null}>
-        <ScrollPipelineCanvas />
-      </Suspense>
-
-      {/* Layer 2: Radial glows + grid (z-[-1]) */}
-      <BackgroundEffects />
-
-      {/* Layer 3: Sticky Header (z-50) */}
-      <Header onContactUs={onContactUs} />
+      <Header />
 
       {/* Layer 4: Main Content (z-10) */}
-      <main id="main-content" className="relative z-10" role="main">
+      <main id="main-content" className="relative z-10" tabIndex={-1}>
         {/* Hero */}
         <HeroSection />
 
@@ -60,49 +43,45 @@ function LandingPage({ onContactUs }) {
 
         {/* Solutions */}
         <RevealSection id="solutions">
-          <SolutionsSection onCtaClick={onContactUs} />
+          <SolutionsSection />
         </RevealSection>
       </main>
 
       {/* Layer 5: Footer */}
-      <Footer onContact={onContactUs} />
-
-      {/* Layer 6: WhatsApp Floating Button */}
-      <WhatsAppButton />
+      <Footer />
     </>
   )
 }
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('landing') // 'landing' | 'contact'
+  const path = window.location.pathname.replace(/\/$/, '')
+  const isContact = path === '/contact'
+  const isPrivacy = path === '/privacy'
 
-  const handleContactUs = () => {
-    setCurrentPage('contact')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
+  useEffect(() => {
+    if (isContact) document.title = 'Contact | OptiPhys'
+    if (isPrivacy) document.title = 'Privacy Policy | OptiPhys'
+    const hash = window.location.hash.slice(1)
+    if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: 'instant' })
+  }, [isContact, isPrivacy])
 
-  const handleBackToLanding = () => {
-    setCurrentPage('landing')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
-  if (currentPage === 'contact') {
-    return (
-      <>
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1100] focus:px-4 focus:py-2 focus:bg-ink focus:text-white focus:rounded-full"
+      >
+        Skip to main content
+      </a>
+      <BackgroundEffects />
+      {!isPrivacy && (
         <Suspense fallback={null}>
           <ScrollPipelineCanvas />
         </Suspense>
-        <BackgroundEffects />
-        <ContactPage onBack={handleBackToLanding} />
-        <WhatsAppButton />
-      </>
-    )
-  }
-
-  return (
-    <ServiceProvider>
-      <LandingPage onContactUs={handleContactUs} />
-    </ServiceProvider>
+      )}
+      {isContact ? <ContactPage /> : isPrivacy ? <PrivacyPage /> : <LandingPage />}
+      <WhatsAppButton />
+    </>
   )
 }
 

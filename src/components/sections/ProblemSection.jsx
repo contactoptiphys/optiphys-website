@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 import Card from '../ui/Card'
 import Icon from '../ui/Icon'
 import SectionHead from '../ui/SectionHead'
@@ -99,14 +99,26 @@ const problemCards = [
 const ProblemCard = ({ card, index }) => {
   const [isFlipped, setIsFlipped] = useState(false)
 
-  const handleFlip = () => setIsFlipped(!isFlipped)
+  const frontButton = useRef(null)
+  const backButton = useRef(null)
+  const moveFocus = useRef(false)
+  const handleFlip = () => {
+    moveFocus.current = true
+    setIsFlipped((flipped) => !flipped)
+  }
+  useLayoutEffect(() => {
+    if (!moveFocus.current) return
+    moveFocus.current = false
+    const button = isFlipped ? backButton.current : frontButton.current
+    button.focus({ preventScroll: true })
+  }, [isFlipped])
   const number = String(index + 1).padStart(2, '0')
 
   return (
     <div className={`flip-card ${isFlipped ? 'flipped' : ''}`}>
       <div className="flip-card-inner">
         {/* Front Side */}
-        <div className="flip-card-front">
+        <div className="flip-card-front" inert={isFlipped ? '' : undefined}>
           <Card solid hover={false} className="h-full">
             <div className="flex flex-col h-full">
               <div className="flex items-center justify-between mb-5 flex-shrink-0">
@@ -123,6 +135,8 @@ const ProblemCard = ({ card, index }) => {
               </p>
               <div className="pt-4 border-t border-black/[0.06] flex-shrink-0">
                 <button
+                  ref={frontButton}
+                  type="button"
                   onClick={handleFlip}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline rounded-full"
                   aria-label={`Learn more about solving ${card.title}`}
@@ -135,7 +149,7 @@ const ProblemCard = ({ card, index }) => {
         </div>
 
         {/* Back Side */}
-        <div className="flip-card-back">
+        <div className="flip-card-back" inert={isFlipped ? undefined : ''}>
           <Card solid hover={false} className="h-full">
             <div className="flex flex-col h-full">
               <div className="flex items-center gap-3 mb-4 flex-shrink-0">
@@ -158,6 +172,8 @@ const ProblemCard = ({ card, index }) => {
               </ul>
               <div className="pt-4 border-t border-black/[0.06] flex-shrink-0">
                 <button
+                  ref={backButton}
+                  type="button"
                   onClick={handleFlip}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline rounded-full"
                   aria-label="Back to problem"
@@ -176,7 +192,6 @@ const ProblemCard = ({ card, index }) => {
 const ProblemSection = () => {
   return (
     <section
-      id="problems"
       className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24"
     >
       <div className="mb-12">

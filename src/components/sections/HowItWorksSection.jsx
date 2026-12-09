@@ -32,7 +32,7 @@ const ProcessStep = ({ step, isLast }) => (
     <ul className="mt-auto space-y-2.5 border-t border-black/[0.06] pt-5">
       {step.bullets.map((bullet, i) => (
         <li key={i} className="flex items-start gap-3 text-ink-2">
-          <span className="material-symbols-outlined text-ink text-lg flex-shrink-0 leading-6">
+          <span aria-hidden="true" className="material-symbols-outlined text-ink text-lg flex-shrink-0 leading-6">
             check_circle
           </span>
           <span className="text-sm leading-6">{bullet}</span>
@@ -50,7 +50,6 @@ const ProcessStep = ({ step, isLast }) => (
 const HowItWorksSection = () => {
   return (
     <section
-      id="how-it-works"
       className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24"
     >
       <div className="mb-12">

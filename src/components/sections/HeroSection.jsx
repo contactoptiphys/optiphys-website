@@ -1,13 +1,8 @@
 import React from 'react'
 import Button from '../ui/Button'
 import Icon from '../ui/Icon'
-import { scrollToId } from '../../hooks/useSmoothScroll'
 
 const HeroSection = () => {
-  const handleExploreWorkflows = () => {
-    scrollToId('what-we-automate', 80)
-  }
-
   return (
     <section
       id="hero"
@@ -32,7 +27,7 @@ const HeroSection = () => {
         </p>
 
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Button variant="primary" size="lg" onClick={handleExploreWorkflows}>
+          <Button href="#what-we-automate" variant="primary" size="lg">
             Explore Workflows <Icon name="arrow_forward" size={18} />
           </Button>
         </div>

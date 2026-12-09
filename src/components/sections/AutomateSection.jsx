@@ -1,14 +1,13 @@
-import React, { useState, useCallback, useEffect, useRef, memo } from 'react'
+import React, { useState, useRef } from 'react'
 import Card from '../ui/Card'
 import Icon from '../ui/Icon'
 import Eyebrow from '../ui/Eyebrow'
 import SectionHead from '../ui/SectionHead'
 import { automations } from '../../config/automations'
-import { useService } from '../../context/ServiceContext'
 
 // ─── Service Card ──────────────────────────────────────────────────────────
 
-const ServiceCard = memo(function ServiceCard({ item }) {
+function ServiceCard({ item }) {
   return (
     <Card hover={false} className="glass-strong w-full p-6 sm:p-8 md:p-10 lg:p-12">
       <div className="flex flex-col gap-5 md:gap-6">
@@ -64,11 +63,11 @@ const ServiceCard = memo(function ServiceCard({ item }) {
       </div>
     </Card>
   )
-})
+}
 
 // ─── Chevron Button ────────────────────────────────────────────────────────
 
-const ChevronButton = memo(function ChevronButton({ direction, onClick }) {
+function ChevronButton({ direction, onClick }) {
   return (
     <button
       type="button"
@@ -93,11 +92,11 @@ const ChevronButton = memo(function ChevronButton({ direction, onClick }) {
       />
     </button>
   )
-})
+}
 
 // ─── Counter (01 / 07) ─────────────────────────────────────────────────────
 
-const Counter = memo(function Counter({ index, total, onSelect }) {
+function Counter({ index, total, onSelect }) {
   const formatted = (n) => String(n).padStart(2, '0')
   return (
     <div className="flex flex-col items-center gap-3 select-none" aria-live="polite">
@@ -116,6 +115,7 @@ const Counter = memo(function Counter({ index, total, onSelect }) {
             type="button"
             onClick={() => onSelect(i)}
             aria-label={`Go to slide ${i + 1}`}
+              aria-current={i === index ? 'true' : undefined}
             className={`h-1.5 rounded-full transition-all duration-300 ${
               i === index
                 ? 'w-6 bg-ink'
@@ -126,41 +126,28 @@ const Counter = memo(function Counter({ index, total, onSelect }) {
       </div>
     </div>
   )
-})
+}
 
 // ─── Section ───────────────────────────────────────────────────────────────
 
 const AutomateSection = () => {
-  const { activeIndex, total, goToNext, goToPrev } = useService()
-  const [slideDirection, setSlideDirection] = useState('next')
-  const [animKey, setAnimKey] = useState(0)
+  const total = automations.length
+  const [{ index: activeIndex, direction }, setSlide] = useState({ index: 0, direction: 'next' })
   const touchStartX = useRef(null)
 
-  const handleNext = useCallback(() => {
-    setSlideDirection('next')
-    setAnimKey((prev) => prev + 1)
-    goToNext()
-  }, [goToNext])
+  const moveSlide = (step) => {
+    setSlide(({ index }) => ({
+      index: (index + step + total) % total,
+      direction: step > 0 ? 'next' : 'prev',
+    }))
+  }
 
-  const handlePrev = useCallback(() => {
-    setSlideDirection('prev')
-    setAnimKey((prev) => prev + 1)
-    goToPrev()
-  }, [goToPrev])
-
-  const handleSelectIndex = useCallback((targetIndex) => {
-    if (targetIndex === activeIndex) return
-    setSlideDirection(targetIndex > activeIndex ? 'next' : 'prev')
-    setAnimKey((prev) => prev + 1)
-    // We can navigate step by step or directly if supported
-    const steps = (targetIndex - activeIndex + total) % total
-    if (steps <= total / 2) {
-      for (let i = 0; i < steps; i++) goToNext()
-    } else {
-      const backSteps = total - steps
-      for (let i = 0; i < backSteps; i++) goToPrev()
-    }
-  }, [activeIndex, total, goToNext, goToPrev])
+  const selectSlide = (index) => {
+    setSlide((current) => {
+      const distance = (index - current.index + total) % total
+      return distance ? { index, direction: distance <= total / 2 ? 'next' : 'prev' } : current
+    })
+  }
 
   // Touch Swipe Support
   const handleTouchStart = (e) => {
@@ -170,39 +157,21 @@ const AutomateSection = () => {
   const handleTouchEnd = (e) => {
     if (touchStartX.current === null) return
     const diff = e.changedTouches[0].clientX - touchStartX.current
-    if (Math.abs(diff) > 40) {
-      if (diff > 0) {
-        handlePrev()
-      } else {
-        handleNext()
-      }
-    }
+    if (Math.abs(diff) > 40) moveSlide(diff > 0 ? -1 : 1)
     touchStartX.current = null
   }
 
-  // Keyboard navigation
-  useEffect(() => {
-    const isTyping = (el) => {
-      if (!el) return false
-      const t = el.tagName
-      return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || el.isContentEditable
-    }
-    const onKey = (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
-      if (isTyping(e.target)) return
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      e.preventDefault()
-      if (e.key === 'ArrowRight') handleNext()
-      else handlePrev()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [handleNext, handlePrev])
+  const handleKeyDown = (event) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    moveSlide(event.key === 'ArrowRight' ? 1 : -1)
+  }
 
   const active = automations[activeIndex]
 
   return (
-    <section className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
+    <section onKeyDown={handleKeyDown} className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24">
       {/* Header */}
       <div className="mb-10 md:mb-14">
         <SectionHead
@@ -220,15 +189,15 @@ const AutomateSection = () => {
       >
         {/* Left Chevron on the side, vertically centered */}
         <div className="absolute left-0 sm:left-1 md:left-2 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center">
-          <ChevronButton direction="left" onClick={handlePrev} />
+          <ChevronButton direction="left" onClick={() => moveSlide(-1)} />
         </div>
 
         {/* Card Stage */}
         <div className="relative w-full overflow-hidden rounded-3xl">
           <div
-            key={`${activeIndex}-${animKey}`}
+            key={activeIndex}
             className={`w-full ${
-              slideDirection === 'next'
+              direction === 'next'
                 ? 'animate-slide-smooth-next'
                 : 'animate-slide-smooth-prev'
             }`}
@@ -239,13 +208,13 @@ const AutomateSection = () => {
 
         {/* Right Chevron on the side, vertically centered */}
         <div className="absolute right-0 sm:right-1 md:right-2 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center">
-          <ChevronButton direction="right" onClick={handleNext} />
+          <ChevronButton direction="right" onClick={() => moveSlide(1)} />
         </div>
       </div>
 
       {/* Counter & Interactive Dots */}
       <div className="mt-6">
-        <Counter index={activeIndex} total={total} onSelect={handleSelectIndex} />
+        <Counter index={activeIndex} total={total} onSelect={selectSlide} />
       </div>
 
       <style>{`
@@ -283,6 +252,13 @@ const AutomateSection = () => {
         .animate-slide-smooth-prev {
           animation: slideSmoothPrev 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
           will-change: transform, opacity, filter;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .animate-slide-smooth-next,
+          .animate-slide-smooth-prev {
+            animation: none;
+          }
         }
       `}</style>
     </section>

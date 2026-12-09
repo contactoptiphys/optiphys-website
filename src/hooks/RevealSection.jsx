@@ -13,6 +13,10 @@ const RevealSection = ({ id, children, className = '' }) => {
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    if (!('IntersectionObserver' in window)) {
+      setIsVisible(true)
+      return
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -32,7 +36,7 @@ const RevealSection = ({ id, children, className = '' }) => {
     <div
       ref={ref}
       id={id}
-      className={`transition-all duration-700 ${
+      className={`transition-all duration-700 focus-within:opacity-100 focus-within:translate-y-0 motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       } ${className}`}
     >

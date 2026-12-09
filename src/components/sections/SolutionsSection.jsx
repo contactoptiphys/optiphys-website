@@ -16,30 +16,16 @@ const SolutionCard = ({ solution }) => (
     <h3 className="text-xl font-semibold tracking-tight text-ink mb-2">
       {solution.title}
     </h3>
-    <p className="text-[15px] leading-relaxed text-ink-2 mb-6">
+    <p className="text-[15px] leading-relaxed text-ink-2">
       {solution.description}
     </p>
 
-    {/* Metrics */}
-    <dl className="grid grid-cols-2 gap-4 pt-6 mt-auto border-t border-black/[0.06]">
-      {solution.metrics.map((metric, i) => (
-        <div key={i}>
-          <dd className="font-mono text-3xl font-medium tracking-tight text-ink">
-            {metric.value}
-          </dd>
-          <dt className="mt-1.5 text-sm leading-snug text-ink-2">
-            {metric.label}
-          </dt>
-        </div>
-      ))}
-    </dl>
   </Card>
 )
 
-const SolutionsSection = ({ onCtaClick }) => {
+const SolutionsSection = () => {
   return (
     <section
-      id="solutions"
       className="relative mx-auto max-w-6xl px-4 md:px-6 py-16 md:py-24"
     >
       <div className="glass-strong overflow-hidden rounded-[2rem]">
@@ -47,7 +33,7 @@ const SolutionsSection = ({ onCtaClick }) => {
           <SectionHead
             eyebrow="Solutions"
             title={<>Tailored to <span className="marker">your industry.</span></>}
-            intro="Pre-engineered playbooks we adapt to your stack. Each one ships with benchmarks, dashboards, and a dedicated success manager."
+            intro="We adapt automation workflows to your team, tools, and existing processes."
           />
 
           {/* Solutions Grid */}
@@ -59,7 +45,7 @@ const SolutionsSection = ({ onCtaClick }) => {
 
           {/* Bottom CTA */}
           <div className="mt-10 flex flex-wrap gap-3">
-            <Button variant="primary" size="lg" onClick={onCtaClick}>
+            <Button href="/contact" variant="primary" size="lg">
               See If We Fit Your Stack <Icon name="arrow_forward" size={18} />
             </Button>
           </div>

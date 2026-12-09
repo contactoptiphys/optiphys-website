@@ -9,11 +9,11 @@
 **OptiPhys** is a Business Automation Agency website. Built with **React 18 + Vite + Tailwind CSS**.
 
 - **Theme**: Light **Gemstech-style** theme, copied from the sister project at `Desktop/Gemstech cluade/apps/web` (its `globals.css` + `components/site/*`) — warm paper background, frosted white glass panels, ink text, black pill buttons, amber accents (highlighter marker, eyebrow rules, badges), Archivo + IBM Plex Mono
-- **Node**: ESM (`"type": "module"` in package.json)
+- **Node**: Use Node 22.12+ or a supported newer LTS release. The project uses ESM.
 - **Port**: Dev server runs on port 3000
 - **Background**: Scroll-driven canvas 2D lead-pipeline animation (`ScrollPipelineCanvas`, no Three.js)
 - **Dependencies**: `react`, `react-dom`, `react-icons` (WhatsApp icon only); icons elsewhere use Material Symbols via CDN
-- **Hosting**: Cloudflare (Workers static assets) — `wrangler.jsonc` serves `./dist` with SPA fallback
+- **Hosting**: Cloudflare Workers serves `dist` with SPA fallback and handles `/api/contact`.
 - **Scope**: This repo is the **marketing website only**. `OPTIPHYS_SOFTWARE_REQUIREMENTS.md` and `OptiPhys_SaaS_SDD.docx` describe a separate, planned SaaS platform (customer portal + admin console) that is not implemented here
 
 ---
@@ -32,9 +32,9 @@ website/
 │   │   │   ├── ProblemSection.jsx    # 6 pain-point bento cards
 │   │   │   ├── AutomateSection.jsx   # Premium single-service carousel with smooth transitions
 │   │   │   ├── HowItWorksSection.jsx # 3-step process with connectors
-│   │   │   ├── SolutionsSection.jsx  # 4 solution cards with metrics
-│   │   │   ├── ContactSection.jsx    # LEGACY — unused, not imported anywhere (safe to delete)
-│   │   │   └── ContactPage.jsx       # Full-page contact form (SPA route) → Google Sheets
+│   │   │   ├── SolutionsSection.jsx  # 4 industry solution cards
+│   │   │   ├── ContactPage.jsx       # Contact form at /contact
+│   │   │   └── PrivacyPage.jsx       # Contact and data-use notice at /privacy
 │   │   ├── three/
 │   │   │   └── ScrollPipelineCanvas.jsx  # Scroll-driven canvas lead-pipeline animation
 │   │   ├── ui/
@@ -47,17 +47,13 @@ website/
 │   │   │   └── WhatsAppButton.jsx  # Floating wa.me click-to-chat button
 │   │   └── effects/
 │   │       └── BackgroundEffects.jsx  # Light radial wash + blueprint grid + amber glow
-│   ├── context/
-│   │   └── ServiceContext.jsx   # Carousel activeIndex + navigation (goToNext/goToPrev)
 │   ├── config/
 │   │   ├── constants.js         # Design tokens + WhatsApp number/pre-filled message
 │   │   ├── automations.js       # 7 automation categories + 3-step process
-│   │   ├── solutions.js         # 4 industry solution cards + metrics
+│   │   ├── solutions.js         # Industry solution cards
+│   │   ├── contact.js           # Shared validation and business contact details
 │   │   └── footer.js            # Nav links, legal
 │   ├── hooks/
-│   │   ├── useSmoothScroll.js   # scrollToId() utility
-│   │   ├── useScrollReveal.js   # IntersectionObserver hook
-│   │   ├── useScrollProgress.js # Scroll position + mouse + active section
 │   │   └── RevealSection.jsx    # Scroll-fade-in wrapper component
 │   ├── styles/
 │   │   └── index.css            # Tailwind + .glass / .glass-strong / .glass-bar / .card-solid / .text-halo / .text-haze / .marker / .site-grid / .rule-line + animations
@@ -66,10 +62,11 @@ website/
 ├── tailwind.config.js           # Custom colors, fonts, spacing
 ├── postcss.config.js
 ├── vite.config.js
-├── public/                      # favicon.svg, optiphys-mark-ink.png (used), optiphys-mark.png (white original), optiphys-logo.png, logo.jpg
+├── public/                      # Logo assets and the browser tab icon
 ├── index.html                   # HTML template with SEO meta tags + Google Fonts CDN
-├── wrangler.jsonc               # Cloudflare deploy config (serves dist/, SPA fallback)
-├── .env.example                 # VITE_GOOGLE_APPS_SCRIPT_URL template (copy to .env)
+├── wrangler.jsonc               # Worker, rate-limit binding and static assets
+├── worker/                      # Contact endpoint and its tests
+├── .dev.vars.example            # Local Worker credentials template
 ├── package.json
 ├── OPTIPHYS_SOFTWARE_REQUIREMENTS.md  # Spec for the future SaaS platform (not this site)
 ├── OptiPhys_SaaS_SDD.docx       # Design doc for the future SaaS platform
@@ -129,7 +126,7 @@ Panels are deliberately **see-through** so the scroll animation shows behind the
 
 ## Navigation
 
-All links use `href="#section-id"` with `scrollToId()` for smooth scrolling. No react-router needed — single-page site.
+In-page navigation uses native hash links and CSS smooth scrolling. Each reveal wrapper owns its section ID.
 
 | Link | ID | Section |
 |------|----|---------|
@@ -139,7 +136,7 @@ All links use `href="#section-id"` with `scrollToId()` for smooth scrolling. No 
 | Footer nav | same anchors | Same sections |
 
 ### Page Routing
-`App.jsx` manages page state with `useState('landing' | 'contact')`. The `ContactPage` is a full-page component with its own header. No react-router — pure React state.
+`App.jsx` renders `/`, `/contact`, and `/privacy` based on the pathname. Native links preserve browser history and allow direct links. Cloudflare's SPA fallback serves the app on each route.
 
 ---
 
@@ -153,7 +150,7 @@ Pill buttons, same as Gemstech's `pill()` helper (`rounded-full`, lift `-transla
 
 Sizes: `sm` (h-9) / `md` (h-11, default) / `lg` (h-12). Icons go inside as children, e.g. `Explore Workflows <Icon name="arrow_forward" size={18} />`.
 
-All buttons use the `onClick` prop. No `<a>` tags for CTAs — use `<Button onClick={...}>` unless navigating to a new URL.
+Use `<Button href={...}>` for navigation and `<Button onClick={...}>` for UI actions.
 
 ---
 
@@ -176,7 +173,7 @@ All buttons use the `onClick` prop. No `<a>` tags for CTAs — use `<Button onCl
 <Logo size={52} /> {/* Footer */}
 ```
 
-The favicon at `public/favicon.svg` is a static SVG snapshot for browser tab display.
+The browser tab icon, `public/optiphys-favicon.svg`, embeds the ink logo mark on a white tile with a gray outline for light and dark tabs.
 
 ---
 
@@ -215,7 +212,7 @@ The favicon at `public/favicon.svg` is a static SVG snapshot for browser tab dis
 ## Accessibility
 
 - **Skip link** — "Skip to main content" link appears on keyboard focus (top-left, ink pill)
-- **Skip target** — `id="hero"` on the HeroSection for skip link destination
+- **Skip target** — `id="main-content"` on each page's main landmark
 - **Main landmark** — `<main id="main-content" role="main">` wraps all content sections
 - **`aria-hidden`** — ScrollPipelineCanvas and BackgroundEffects are hidden from screen readers
 - **`prefers-reduced-motion`** — All animations (ScrollPipelineCanvas motion, carousel, Logo pulse if used) disable when the user has this preference set
@@ -231,13 +228,13 @@ All managed in `index.html`:
 - Twitter Card tags: `twitter:card`, `twitter:url`, `twitter:title`, `twitter:description`, `twitter:image`
 - `theme-color` for mobile browser chrome
 
-**Note:** Replace `/og-image.png` with a real Open Graph image (1200×630px recommended) before deploying.
+The social cards use the existing OptiPhys logo with an absolute URL.
 
 ---
 
 ## Scroll Tracking
 
-**`useScrollProgress`** (in `src/hooks/useScrollProgress.js`) — Used by `RevealSection` for fade-in animations. Returns `{ activeSection, sectionProgress, totalProgress, mouse }`.
+**`RevealSection`** uses IntersectionObserver for one-time fade-ins.
 
 **ScrollPipelineCanvas internal tracker** — reads `scrollY / (scrollHeight - innerHeight)` inside its own `requestAnimationFrame` loop and eases toward it with time-based smoothing. Does not use the hook or any scroll listener, so scrolling never re-renders React.
 
@@ -245,43 +242,15 @@ All managed in `index.html`:
 
 ## Service Carousel (AutomateSection)
 
-`src/components/sections/AutomateSection.jsx` — Premium single-service carousel. Shows one large service card at a time with smooth left/right slide transitions.
-
-**Architecture:**
-- **`ServiceContext`** provides `{ activeIndex, total, goToNext, goToPrev }` — infinite loop via modular arithmetic.
-- **State machine** — `phase: 'idle' | 'next' | 'prev'`. When the user clicks an arrow, `activeIndex` changes; the `useEffect` computes direction from `(activeIndex - outIndex + total) % total`, sets `phase`, then resets to `'idle'` after `TRANSITION_MS = 380`.
-- **Two cards stacked** — `outgoing` and `active` cards are both rendered; their classes flip based on `phase`:
-  - `card-slide-in-from-left` / `card-slide-in-from-right` — incoming card animates in via CSS keyframes
-  - `card-slide-out-right` / `card-slide-out-left` — outgoing card animates out
-  - `card-in-center` / `card-hidden` — settled states
-- **CSS keyframes** (`slideInFromLeft`, `slideInFromRight`, `slideOutLeft`, `slideOutRight`) drive the GPU-accelerated `transform: translateX` + `opacity` transition. `will-change: transform, opacity` promotes each card to its own compositor layer for 60fps.
-- **Layout rule** — The card lives in the same flex row as the chevron buttons (no counter below), so the buttons center against exactly the card height. The counter is rendered as a separate sibling block below the flex row.
-- **Keyboard navigation** — ArrowLeft/ArrowRight step through services (ignored when typing in form fields or when modifier keys are held).
-- **Touch swipe** — `touchstart`/`touchend` swipe gestures trigger `goToPrev`/`goToNext` on horizontal delta > 40px.
+`AutomateSection` owns the active slide and animation direction. The chevrons wrap, pagination selects a slide directly, and arrow keys work when focus is inside the carousel. Touch swipes change slides and the slide animation respects reduced motion.
 
 ---
 
 ## Contact Form
 
-### ContactPage (Full-page route)
-`src/components/sections/ContactPage.jsx` — Replaces the old `ContactSection` (removed from landing). Two-column layout:
-- **Left:** Company details (logo, email `contact.optiphys@gmail.com`, phone `+91 78423 63232`, location "Hyderabad, Telangana, India")
-- **Right:** Validated form with fields: name, email, phone, company, service (dropdown of all 7 services)
-- Submit: "Book a Service With Us" button → real `POST` to a **Google Apps Script** web app → success state with "Back to Home" and "Book Another Service" actions
+The form at `/contact` sends JSON to the same-origin `POST /api/contact` endpoint. The Worker checks the origin and body, rate limits requests, and writes the row to Google Sheets as raw values. It returns success after Sheets confirms the append. Form errors preserve the entered details and provide the contact email as an alternative.
 
-### Form submission (Google Sheets)
-- Endpoint comes from `import.meta.env.VITE_GOOGLE_APPS_SCRIPT_URL` (see `.env.example`; real value lives in `.env`, which is gitignored). Must also be set as a build-time env var wherever the site is built for Cloudflare.
-- Apps Script must be deployed as a Web App with "Execute as: Me" and "Who has access: Anyone"; use the `/exec` URL.
-- Sent as JSON `{ name, email, phone, company, service }` with `mode: 'no-cors'`. The response is opaque, so **any request that doesn't throw is treated as success** — a misconfigured script will still show the success screen.
-- **Formula-injection guard:** values starting with `=`, `+`, `-`, `@` are prefixed with `'` before sending, so the Sheet stores them as text.
-- On network error, an inline message tells the user to email `contact.optiphys@gmail.com` directly.
-
-## WhatsApp Button
-
-`src/components/ui/WhatsAppButton.jsx` — Fixed bottom-right green button (`z-[1030]`) rendered on both the landing and contact pages. Opens `https://wa.me/<whatsappNumber>?text=<whatsappMessage>` in a new tab; both values live in `src/config/constants.js`. Uses `FaWhatsapp` from `react-icons`.
-
-### Form validation pattern
-Validate in `handleSubmit`, clear errors on `handleChange`. Error messages render inline below each field with `text-error`.
+The WhatsApp link is rendered on each page and opens WhatsApp in a separate tab.
 
 ---
 
@@ -304,7 +273,8 @@ Validate in `handleSubmit`, clear errors on `handleChange`. Error messages rende
 npm install          # Install dependencies
 npm run dev          # Dev server — http://localhost:3000
 npm run build        # Production build → dist/
-npm run preview      # Preview production build
+npm test            # Test validation and Sheets writes with mocked Google responses
+npm run preview      # Run the local Cloudflare Worker with the built site at port 4173
 ```
 
 **Bundle size** (measured 2026-12-05):
@@ -313,7 +283,12 @@ npm run preview      # Preview production build
 - **ScrollPipelineCanvas chunk (lazy): ~11.4 kB (4.6 kB gzip)**
 
 ### Deploy (Cloudflare)
-`wrangler.jsonc` (project name `optiphys`) serves the built `./dist` folder as static assets with `not_found_handling: "single-page-application"`. Run `npm run build` first, with `VITE_GOOGLE_APPS_SCRIPT_URL` set, since Vite inlines it at build time.
+
+1. Enable the Google Sheets API in the Google Cloud project and create a dedicated service account. Give it Editor access to the destination spreadsheet. Keep the spreadsheet private and share only with the people handling leads.
+2. Create a `Leads` tab. The default columns are timestamp, name, email, phone, company, and service ID, in that order. Set `GOOGLE_SHEET_RANGE` if the tab or range differs.
+3. Set `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, and `GOOGLE_SHEET_ID` as Cloudflare Worker secrets. For local preview, copy `.dev.vars.example` to `.dev.vars` and use test spreadsheet credentials. The private key accepts PEM line breaks or escaped newline characters. Keep these values out of Vite variables.
+4. Run `npm test`, then `npm run build`. Run `npm run preview` for the local Worker, or `npx wrangler deploy --dry-run` for a bundle check. `npm run dev` serves the frontend for UI work.
+5. Once the Worker is configured and deployed, confirm that a test inquiry arrives in the correct sheet. Retire the previous public Apps Script deployment after verifying the new path.
 
 ---
 
@@ -323,8 +298,7 @@ npm run preview      # Preview production build
 1. Create `src/components/sections/NewSection.jsx`
 2. Add data to `src/config/` if applicable
 3. Import into `App.jsx` and wrap with `<RevealSection id="section-id">`
-4. Add `id="section-id"` to the inner section element (so scroll detection finds it)
-5. Add navigation link in `src/config/footer.js` → `navigation` array
+4. Add the navigation link to `navLinks` in `src/config/footer.js` if it belongs in both the header and footer.
 
 ### Adding a new icon
 Use Material Symbols Outlined names: `<Icon name="bolt" size={24} color="#17191e" />` (icons are ink; use `colors.ink` from `constants.js`)
@@ -336,7 +310,7 @@ Use Material Symbols Outlined names: `<Icon name="bolt" size={24} color="#17191e
 - `.rule-line` creates hairline separator lines
 
 ### Form validation
-Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear errors on `handleChange`.
+`src/config/contact.js` shares normalization, input limits and validation between the form and the Worker.
 
 ---
 
@@ -362,7 +336,7 @@ Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear er
 | SEO meta tags (Open Graph, Twitter Cards) | ✅ Done |
 | Logo with company brand image + vertical-cut wordmark | ✅ Done |
 | Social links removed from footer | ✅ Done |
-| Contact form → Google Sheets via Apps Script | ✅ Done |
+| Contact form → Google Sheets via Cloudflare Worker | ✅ Done |
 | Floating WhatsApp click-to-chat button | ✅ Done |
 | Real phone number on Contact page (+91 78423 63232) | ✅ Done |
 | Cloudflare deploy config (`wrangler.jsonc`) | ✅ Done |
@@ -378,14 +352,12 @@ Check `ContactPage.jsx` for the pattern — validate in `handleSubmit`, clear er
 - ~~`src/components/three/ecosystem/`~~ — deleted
 - ~~`src/config/scene3d.js`~~ — deleted
 - ~~Dead 3D geometry props~~ (`geometry`, `position`, `scale`, `glow`) removed from `automations.js`
-- `src/components/sections/ContactSection.jsx` — **still in the repo but unused** (replaced by full-page `ContactPage.jsx`); can be deleted
+- `src/components/sections/ContactSection.jsx` — removed after replacement with `ContactPage.jsx`
 - ~~"Book a Free Consultation" header button~~ — replaced by "Contact Us"
 - ~~"Get Started Today" hero CTA~~ — removed; "Explore Workflows" only
 
 ### Possible next steps
-- [ ] Replace `/og-image.png` with real Open Graph image
 - [ ] Add testimonial section
 - [ ] Add pricing / plans section
 - [ ] Add case study / portfolio section
-- [ ] Delete unused `ContactSection.jsx`
 - [ ] Dark/light mode toggle
