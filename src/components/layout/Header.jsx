@@ -36,7 +36,7 @@ const Header = () => {
         </a>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-0.5 whitespace-nowrap text-sm text-ink-2">
+        <div className="hidden lg:flex items-center gap-0.5 whitespace-nowrap text-sm text-ink-2">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -49,13 +49,19 @@ const Header = () => {
         </div>
 
         <div className="flex items-center gap-1">
-          <Button href="/contact" variant="primary" size="sm" className="max-sm:hidden">
+          <Button href="/contact" variant="ghost" size="sm" className="hidden lg:inline-flex">
             Contact Us
+          </Button>
+          <Button href="/login" variant="ghost" size="sm" className="hidden lg:inline-flex">
+            Log in
+          </Button>
+          <Button href="/signup" size="sm" className="hidden lg:inline-flex">
+            Sign up
           </Button>
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-black/5"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-black/5"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
             aria-expanded={mobileMenuOpen}
@@ -66,7 +72,7 @@ const Header = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden absolute right-0 top-[4.5rem] w-64 rounded-2xl border border-black/[0.06] bg-white p-2 shadow-[0_18px_40px_-20px_rgba(23,25,30,0.35)]">
+          <div className="lg:hidden absolute right-0 top-[4.5rem] w-64 rounded-2xl border border-black/[0.06] bg-white p-2 shadow-[0_18px_40px_-20px_rgba(23,25,30,0.35)]">
             {navLinks.map((link) => (
               <a
                 key={link.href}
@@ -77,10 +83,12 @@ const Header = () => {
                 {link.label}
               </a>
             ))}
-            <div className="mt-1 border-t border-black/[0.06] pt-2">
-              <Button href="/contact" variant="primary" size="md" className="w-full">
+            <div className="mt-1 grid grid-cols-2 gap-2 border-t border-black/[0.06] pt-2">
+              <Button href="/contact" variant="ghost" size="md" className="col-span-2">
                 Contact Us
               </Button>
+              <Button href="/login" variant="secondary" size="md">Log in</Button>
+              <Button href="/signup" size="md">Sign up</Button>
             </div>
           </div>
         )}

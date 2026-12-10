@@ -15,6 +15,11 @@ import PrivacyPage from './components/sections/PrivacyPage'
 const ScrollPipelineCanvas = lazy(() =>
   import('./components/three/ScrollPipelineCanvas')
 )
+const AuthPage = lazy(() => import('./components/auth/AuthPage'))
+const authPaths = new Set([
+  '/login', '/admin/login', '/signup', '/forgot-password',
+  '/reset-password', '/auth/confirm', '/app', '/admin',
+])
 
 function LandingPage() {
   return (
@@ -57,6 +62,7 @@ function App() {
   const path = window.location.pathname.replace(/\/$/, '')
   const isContact = path === '/contact'
   const isPrivacy = path === '/privacy'
+  const isAuth = authPaths.has(path)
 
   useEffect(() => {
     if (isContact) document.title = 'Contact | OptiPhys'
@@ -74,13 +80,21 @@ function App() {
         Skip to main content
       </a>
       <BackgroundEffects />
-      {!isPrivacy && (
+      {!isPrivacy && !isAuth && (
         <Suspense fallback={null}>
           <ScrollPipelineCanvas />
         </Suspense>
       )}
-      {isContact ? <ContactPage /> : isPrivacy ? <PrivacyPage /> : <LandingPage />}
-      <WhatsAppButton />
+      {isAuth ? (
+        <Suspense fallback={<main id="main-content" className="mx-auto max-w-md p-8" role="status">Loading…</main>}>
+          <AuthPage path={path} />
+        </Suspense>
+      ) : (
+        <>
+          {isContact ? <ContactPage /> : isPrivacy ? <PrivacyPage /> : <LandingPage />}
+          <WhatsAppButton />
+        </>
+      )}
     </>
   )
 }
