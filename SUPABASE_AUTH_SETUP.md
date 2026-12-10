@@ -27,10 +27,10 @@ where id = 'ADMIN_USER_UUID'::uuid
 returning id, email;
 ```
 
-Sign out and back in at `/admin/login` to pick up the role. The two account pages currently show the signed-in email and a logout action. When customer records are added, their database policies must enforce ownership with Row Level Security. Admin privileges for those records must be enforced in the database or server.
+Sign out and back in at `/login` to pick up the role. That page sends administrators to `/admin` and customers to `/app`. The two account pages currently show the signed-in email and a logout action. When customer records are added, their database policies must enforce ownership with Row Level Security. Admin privileges for those records must be enforced in the database or server.
 
 ## Verify the connection
 
-After configuration, check signup and email verification, login and logout, password reset, and access to each account page. In Supabase, new accounts appear under Authentication → Users.
+Start signup by entering an email and selecting **Send verification link**. The Supabase email opens the password setup page after the address is verified. If you verify your email but leave before setting the password, use **Forgot password?** to finish setting it. Verify login, logout, password reset, and access to each account page. New accounts appear under Authentication → Users.
 
 For production, configure the same two environment variables on the hosting platform. Set the Supabase Site URL to the production homepage and allow `https://optiphys.com/auth/confirm` and `https://optiphys.com/reset-password`. Use a host configuration that serves the Vite application on direct visits to those routes.

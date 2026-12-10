@@ -2,7 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/:page(login|signup|forgot-password|reset-password|admin|app|contact|privacy)", "destination": "/index.html" },
-    { "source": "/admin/login", "destination": "/index.html" },
     { "source": "/auth/confirm", "destination": "/index.html" }
   ]
 }

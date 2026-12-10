@@ -17,7 +17,7 @@ const ScrollPipelineCanvas = lazy(() =>
 )
 const AuthPage = lazy(() => import('./components/auth/AuthPage'))
 const authPaths = new Set([
-  '/login', '/admin/login', '/signup', '/forgot-password',
+  '/login', '/signup', '/forgot-password',
   '/reset-password', '/auth/confirm', '/app', '/admin',
 ])
 
